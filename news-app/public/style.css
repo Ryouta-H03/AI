@@ -86,4 +86,4 @@ form label{font-size:14px;font-weight:600;margin-top:6px}
 .buttons{display:flex;gap:8px;justify-content:flex-end}
 #g-delete{margin-right:auto;background:none;color:light-dark(#a33d22,#f0a088)}
 .primary{background:var(--leaf);color:var(--on);font-weight:700}
-@media(min-width:700px){.row{flex-wrap:wrap;mask-image:none}.row::after{display:none}.tabs button{padding-inline:11px}}
+@media(min-width:700px){.row{flex-wrap:wrap;mask-image:none}.row::after{display:none}.tabs button{padding-inline:8px}}
