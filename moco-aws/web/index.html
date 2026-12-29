@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>おしゃべりモコ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1>おしゃべりモコ</h1><button id="voiceBtn" class="top" type="button">声</button><button id="logBtn" class="top" type="button">記録</button></header>
+<main id="stage">
+<canvas id="c" role="img" aria-label="アオミノウミウシのモコ。なぞると向きが変わります"></canvas>
+<p id="state" role="status">おやすみ中</p>
+</main>
+<footer>
+<p id="you"></p>
+<p id="say" aria-live="polite">「会話を始める」を押したら、そのまま話しかけてね。</p>
+<p id="note" role="status"></p>
+<form id="form">
+<button id="mic" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLabel">会話を始める</span></button>
+<input id="text" autocomplete="off" maxlength="500" placeholder="文字でも" aria-label="モコに送る言葉">
+<button id="send">送る</button></form>
+</footer>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh">会話の記録</h2><div id="log"></div><p id="lag"></p>
+<div class="row"><button id="clear" type="button">記録を消す</button><button id="close" type="button">閉じる</button></div></dialog>
+<dialog id="vdlg" aria-labelledby="vh"><h2 id="vh">モコの声</h2>
+<label for="vsel">声の種類</label><select id="vsel"></select><p id="vnow">次に会話を始めたときから変わります。</p>
+<div class="row"><button id="vclose" type="button">閉じる</button></div></dialog>
+<dialog id="kdlg" aria-labelledby="kh"><form id="kform"><h2 id="kh">合言葉</h2>
+<label for="key">公開したときに表示された合言葉</label><input id="key" type="password" autocomplete="current-password">
+<div class="row"><button id="kclose" type="button">閉じる</button><button id="ksave">保存</button></div></form></dialog>
+<script src="three.min.js"></script>
+<script src="creature.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>

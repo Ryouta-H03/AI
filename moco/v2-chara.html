@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>おしゃべりモコ</title>
+<meta name="claude:search" content="A voice conversation toy in Japanese: a friendly blue 3D sea slug (blue dragon, Glaucus) named モコ floats in clear water. The person taps the microphone and speaks, Claude writes the reply, and the creature says it aloud with matching expressions. Text entry also works. Similar to a virtual pet or talking character companion.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--sky1:light-dark(#f4fdff,#0a3557);--sky2:light-dark(#a5e3ee,#2a8fa8);--ray:light-dark(#ffffff,#8fe3ee);--far:light-dark(#8ad3e0,#1c6f8c);--mid:light-dark(#f3dfb8,#14506f);--bub:light-dark(#ffffff,#c4f3fa);--panel:light-dark(#ffffff,#0b2742);--ink:light-dark(#14224f,#eefaff);--soft:light-dark(#4a5f86,#a5c8dc);--line:light-dark(#a9c9dd,#3b6c8c);--act:light-dark(#2447b8,#8be6f5);--onact:light-dark(#fff,#0b2742)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(var(--sky1),var(--sky2) 75%);color:var(--ink);font:500 16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:22px;padding:0 18px}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px}
+header{display:flex;align-items:center;gap:8px;padding:10px 16px;position:relative;z-index:2}
+h1{font-size:22px;line-height:1.1;margin:0;margin-inline-end:auto}
+#logBtn{background:var(--panel);border:2px solid var(--line)}
+#stage{position:relative}
+#stage svg,#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#stage svg{overflow:visible}
+#stage canvas{touch-action:manipulation;cursor:pointer}
+#state{position:absolute;top:0;left:50%;translate:-50%;white-space:nowrap;margin:0;font-weight:700;font-size:15px;z-index:1;background:var(--panel);border-radius:16px;padding:4px 14px}
+footer{background:var(--panel);padding:14px 16px max(16px,env(safe-area-inset-bottom));z-index:1}
+footer>*{max-width:640px;margin-inline:auto}
+#you{margin-block:0;color:var(--soft);font-size:14px;min-height:22px;max-height:44px;overflow:auto}
+#say{margin-block:2px 12px;font-size:20px;line-height:1.45;font-weight:700;min-height:58px;max-height:29vh;overflow:auto}
+#note{margin-block:0 10px;font-size:14px}#note:empty{display:none}
+form{display:flex;gap:8px;align-items:center}
+#mic{flex:none;width:64px;height:64px;border-radius:50%;padding:0;background:var(--act);color:var(--onact);display:grid;place-items:center}
+#mic svg{width:30px;height:30px}#mic[aria-pressed=true]{background:#d92f4b;color:#fff}
+#mic[hidden]{display:none}
+#text{flex:1;height:48px;font-size:16px;border:2px solid var(--line);border-radius:24px;background:transparent;padding:0 16px}
+#text::placeholder{color:var(--soft);opacity:1}
+#send{flex:none;background:transparent;border:2px solid var(--act);color:var(--act);font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+dialog{border:0;border-radius:24px;background:var(--panel);color:var(--ink);width:min(560px,calc(100% - 32px));max-height:80%;padding:20px}
+dialog::backdrop{background:#06182e99}
+dialog h2{font-size:20px;margin:0 0 8px}#log{overflow:auto;max-height:48vh}
+#log p{margin:0 0 12px}#log b{display:block;font-size:13px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:14px}
+.row button{border:2px solid var(--line);background:transparent}
+@media(max-height:560px){#say{font-size:17px;min-height:26px;margin-bottom:6px}#mic{width:48px;height:48px}footer{padding-top:8px}}
+</style></head><body>
+<header><h1>おしゃべりモコ</h1><button id="logBtn" type="button">会話の記録</button><claude-share></claude-share></header>
+<main id="stage">
+<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g fill="var(--ray)" opacity=".3"><path d="M250-300 60 600H250L370-300ZM430-300 400 600H520L500-300ZM560-300 640 600H860L660-300ZM-60-300-420 600H-250L60-300ZM860-300 1080 600H1260L980-300Z"/></g>
+<path d="M-600 540Q-300 470 0 520T420 515T800 500T1400 530V620H-600Z" fill="var(--far)"/>
+<path d="M-600 580Q-200 530 160 568T640 556T1400 575V620H-600Z" fill="var(--mid)"/>
+<g fill="none" stroke="var(--bub)" stroke-width="2.5" opacity=".85"><circle cx="215" cy="150" r="9"/><circle cx="238" cy="112" r="5"/><circle cx="590" cy="250" r="11"/><circle cx="612" cy="205" r="6"/><circle cx="575" cy="120" r="4"/><circle cx="190" cy="330" r="6"/><circle cx="-60" cy="260" r="12"/><circle cx="-30" cy="200" r="7"/><circle cx="860" cy="180" r="12"/><circle cx="885" cy="120" r="7"/><circle cx="1010" cy="300" r="9"/></g></svg>
+<canvas id="c" role="img" aria-label="青いウミウシの生き物、モコ"></canvas>
+<p id="state" role="status">じゅんび中</p>
+</main>
+<footer>
+<p id="you"></p>
+<p id="say" aria-live="polite">こんにちは、モコだよ。話しかけてね。</p>
+<p id="note" role="status"></p>
+<form id="form">
+<button id="mic" type="button" aria-pressed="false" aria-label="話す" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<input id="text" autocomplete="off" maxlength="500" placeholder="文字でも話せるよ" aria-label="モコに送る言葉">
+<button id="send" disabled>送る</button></form>
+</footer>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh">会話の記録</h2><div id="log"></div>
+<div class="row"><button id="clear" type="button">記録を消して最初から</button><button id="close" type="button">閉じる</button></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+// ===== 姿: three.js のアオミノウミウシ。window.moco.mode / mood を書き換えると動きが変わる =====
+window.moco={mode:'idle',mood:'calm',pet(){}};
+try{
+const M=window.moco,cv=document.getElementById('c'),T=THREE,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(26,1,.1,60);
+scene.add(new T.HemisphereLight(0xffffff,0x9fc8ee,2.5));
+const sun=new T.DirectionalLight(0xfff6e6,1.7);sun.position.set(-2.5,5,5);scene.add(sun);
+const time={value:0},V=(x,y,z)=>new T.Vector3(x,y,z),ball=new T.SphereGeometry(1,40,28);
+const lerp=(tb,u)=>{let i=1;while(i<tb.length-1&&tb[i][0]<u)i++;const[a,x]=tb[i-1],[b,y]=tb[i],k=Math.min(1,Math.max(0,(u-a)/(b-a)));return x+(y-x)*k*k*(3-2*k)};
+// 水に透ける縁の光。sway=true の部品はしっぽ側ほど大きく揺れる
+function skin(o,sway){const m=new T.MeshPhysicalMaterial({roughness:.5,clearcoat:.35,clearcoatRoughness:.35,...o});m.onBeforeCompile=s=>{s.uniforms.time=time;
+  if(sway)s.vertexShader='uniform float time;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat w=max(0.,.5-uv.y)*2.;transformed.x+=.17*sin(time*1.5-w*2.)*w*w;');
+  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=vec3(.42,.72,.95)*.55*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);\n#include <opaque_fragment>')};return m}
+const swayAt=u=>{const w=Math.max(0,u-.5)*2;return .17*Math.sin(time.value*1.5-w*2)*w*w};
+const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.4,...o});
+const blob=(mat,x,y,z,a,b,c,par)=>{const m=new T.Mesh(ball,mat);m.position.set(x,y,z);m.scale.set(a,b,c);par.add(m);return m};
+
+// 胴体: 頭からしっぽまで1本のなめらかな形
+const line=new T.CatmullRomCurve3([V(0,1.36,0),V(0,.9,0),V(0,.4,0),V(0,-.1,0),V(.05,-.6,0),V(.22,-1.04,.03),V(.55,-1.34,.08),V(.92,-1.36,.14),V(1.16,-1.12,.18)]);
+const LEN=line.getLength(),HR=.66,RAD=[[0,0],[.12,0],[.34,.36],[.5,.4],[.64,.33],[.78,.22],[.9,.13],[1,0]];
+// 丸い頭(球)と胴体の太さを、首でなめらかにつなぐ
+const radius=u=>{const d=u*LEN-HR,h=Math.sqrt(Math.max(0,HR*HR-d*d)),b=u>.9?.13*Math.sqrt(Math.max(0,1-((u-.9)/.1)**2)):lerp(RAD,u),k=.3*Math.min(1,Math.max(0,(u-.2)/.12)),e=k?Math.max(k-Math.abs(h-b),0)/k:0;return Math.max(h,b)+e*e*k*.25};
+const wide=u=>1+.13*(1-Math.min(1,Math.max(0,(u-.2)/.16))**2);
+{const L=130,S=64,pos=[],uv=[],idx=[];
+for(let i=0;i<=L;i++){const u=i<40?.18*(1-Math.cos(i/40*Math.PI/2)):.18+(i-40)/(L-40)*.82,p=line.getPointAt(u),t=line.getTangentAt(u),R=radius(u);
+  for(let j=0;j<=S;j++){const a=(j/S-.5)*2*Math.PI,x=Math.sin(a)*R*wide(u),z=Math.cos(a)*R*.88;pos.push(p.x-t.y*x,p.y+t.x*x,p.z+z);uv.push(j/S,1-u);
+    if(i<L&&j<S){const k=i*(S+1)+j;idx.push(k,k+S+1,k+1,k+1,k+S+1,k+S+2)}}}
+var bodyGeo=new T.BufferGeometry();bodyGeo.setAttribute('position',new T.Float32BufferAttribute(pos,3));bodyGeo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));bodyGeo.setIndex(idx);bodyGeo.computeVertexNormals()}
+// 模様: 銀の帯を濃紺がふちどり、体側は青白い(写真の配色)
+const tc=document.createElement('canvas');tc.width=tc.height=1024;{const x=tc.getContext('2d');
+const A=[[0,0],[.27,0],[.36,.33],[.6,.29],[.8,.22],[.9,0],[1,0]],B=[[0,3.2],[.05,3.2],[.13,1.8],[.26,1.62],[.37,.78],[.6,.78],[.78,1],[.9,3.2],[1,3.2]];
+const faceW=u=>1.02*Math.sqrt(Math.max(0,1-Math.abs((u-.21)/.135)**2.3)); // 顔の白い丸
+for(let y=0;y<1024;y++){const u=y/1023,a=Math.max(lerp(A,u),faceW(u))/Math.PI*512,b=lerp(B,u)/Math.PI*512;
+  const g=x.createLinearGradient(0,0,1024,0);g.addColorStop(0,'#8fbdf0');g.addColorStop(.3,'#d3e8fb');g.addColorStop(.7,'#d3e8fb');g.addColorStop(1,'#8fbdf0');x.fillStyle=g;x.fillRect(0,y,1024,1);
+  x.fillStyle='#4a78d6';x.fillRect(512-b-7,y,2*b+14,1);x.fillStyle='#1d2f78';x.fillRect(512-b,y,2*b,1);
+  if(a>1){x.fillStyle='#7f9be0';x.fillRect(512-a-5,y,2*a+10,1);x.fillStyle=u<.32?'#f8fcff':`rgb(${248-Math.min(1,(u-.32)*6)*28},${252-Math.min(1,(u-.32)*6)*23},255)`;x.fillRect(512-a,y,2*a,1)}}}
+const tex=new T.CanvasTexture(tc);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;
+const root=new T.Group(),body=new T.Group();scene.add(root);root.add(body);
+const trunk=new T.Mesh(bodyGeo,skin({map:tex},true));trunk.frustumCulled=false;body.add(trunk);
+
+// ひれ(ミノ): 先が丸い指のような形を扇状に。根元は青白く先は濃紺
+const cera=(()=>{const pts=[];for(let i=0;i<=28;i++){const v=i/28,w=v<.1?Math.sqrt(1-(1-v/.1)**2)*.7+.0:1;pts.push(new T.Vector2(Math.max(0,.105*w*(.72+.5*Math.sin(Math.PI*Math.min(1,v*1.15)))*Math.sqrt(Math.max(0,1-Math.max(0,(v-.55)/.45)**2.4))),v))}
+const g=new T.LatheGeometry(pts,18),p=g.attributes.position,c=[],stops=[[0,'#eaf5ff'],[.25,'#a9d2fa'],[.52,'#4c8cf0'],[.78,'#2747b0'],[1,'#1d2f78']].map(([k,h])=>[k,new T.Color(h)]);
+for(let i=0;i<p.count;i++){const y=p.getY(i);let j=1;while(j<4&&stops[j][0]<y)j++;const q=stops[j-1][1].clone().lerp(stops[j][1],(y-stops[j-1][0])/(stops[j][0]-stops[j-1][0]));c.push(q.r,q.g,q.b);p.setX(i,p.getX(i)+y*y*.16)}
+g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();return g})();
+const ceraMat=skin({vertexColors:true,side:T.DoubleSide}),pale=skin({color:0xd8ebfc});
+function fin(k,u,size,n,spread,base){const p=line.getPointAt(u),t=line.getTangentAt(u),R=radius(u)*.8,g=new T.Group();g.position.set(p.x-t.y*k*R,p.y+t.x*k*R,p.z);g.userData={k,u,x:g.position.x,base};body.add(g);
+  const flip=new T.Group();flip.scale.set(k*size,size,size);g.add(flip);
+  blob(pale,.14,0,0,.36,.155,.15,flip);
+  g.userData.f=Array.from({length:n},(_,i)=>{const q=n>1?i/(n-1)*2-1:0,m=new T.Mesh(cera,ceraMat);m.position.set(.32,q*-.07,.03-Math.abs(q)*.05);const L=.98-.42*Math.abs(q)**1.3;m.scale.set(.95,L,.8);m.userData.a=-Math.PI/2-q*spread;m.rotation.z=m.userData.a;flip.add(m);return m});return g}
+const fins=[];for(const k of[-1,1]){fins.push(fin(k,.43,1,7,1.12,.22));fins.push(fin(k,.645,.66,5,.95,-.12));fins.push(fin(k,.8,.4,3,.7,-.2))}
+
+// 頭の小さな触角
+const horns=[-1,1].map(k=>{const g=new T.Group();g.position.set(k*.27,1.2,.02);const m=new T.Mesh(cera,skin({color:0x2c479f}));m.scale.set(k*.95,.34,.95);g.add(m);const tip=blob(new T.MeshStandardMaterial({color:0x9fe4ff,emissive:0x49c6ff,emissiveIntensity:.3}),k*.145,.33,0,.06,.06,.06,g);g.userData={k,tip};body.add(g);return g});
+// 顔: 小さめの目を低く離して置く
+const face=new T.Group();face.position.y=.6;body.add(face);const dark=std(0x18204a,{roughness:.2}),white=new T.MeshBasicMaterial({color:0xffffff});
+const onHead=(a,y,out=0)=>{const u=(1.36-(.6+y))/LEN,R=radius(u);return V(Math.sin(a)*(R*wide(u)+out),y,Math.cos(a)*(R*.88+out))};
+const eyes=[-1,1].map(k=>{const g=new T.Group();g.position.copy(onHead(k*.47,.02,-.012));g.rotation.y=k*.5;const o=new T.Group();blob(dark,0,0,0,.088,.108,.04,o);blob(white,-.022,.036,.035,.026,.029,.012,o);g.add(o);
+  const arc=new T.Mesh(new T.TorusGeometry(.075,.017,8,20,Math.PI),dark);arc.position.set(0,-.03,.02);g.add(arc);g.userData={o,arc};face.add(g);return g});
+[-1,1].forEach(k=>{const m=blob(new T.MeshBasicMaterial({color:0xffa9b4,transparent:true,opacity:.75}),0,0,0,.085,.05,.012,face);m.position.copy(onHead(k*.74,-.13,.004));m.rotation.y=k*.8});
+const mz=onHead(0,-.1).z;
+const smile=new T.Mesh(new T.TorusGeometry(.06,.014,8,20,Math.PI),dark);smile.rotation.z=Math.PI;smile.position.set(0,-.07,mz+.008);face.add(smile);
+const mouth=blob(std(0xe8707f,{roughness:.8}),0,-.1,mz-.004,.07,.07,.02,face);
+
+const MOOD={calm:{eye:1,horn:0,tilt:0,up:0},happy:{eye:1,horn:-.12,tilt:.04,up:1,arc:1},curious:{eye:1.1,horn:-.15,tilt:.16,up:.2},sad:{eye:.85,horn:.7,tilt:-.08,up:-.5},surprised:{eye:1.22,horn:-.25,tilt:0,up:.6},sleepy:{eye:.3,horn:.5,tilt:.12,up:-.3}};
+const s={eye:1,horn:0,tilt:0,up:0,open:0,frown:1,lx:0,ly:0,lean:0};let px=0,py=0,pet=0,blink=2,last=0;
+addEventListener('pointermove',e=>{px=e.clientX/innerWidth*2-1;py=e.clientY/innerHeight*2-1});
+M.pet=()=>{pet=1};
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h,false);cam.aspect=w/h;const need=Math.max(3.95,3.5/cam.aspect);cam.position.set(0,.12,need/2/Math.tan(13*Math.PI/180)+.4);cam.lookAt(0,.12,0);cam.updateProjectionMatrix()}
+const sizer=new ResizeObserver(size);sizer.observe(cv);size();
+function frame(ms){requestAnimationFrame(frame);const t=ms/1000,dt=Math.min(.05,t-last);last=t;time.value=calm?0:t;
+  const q=MOOD[M.mood]||MOOD.calm,m=M.mode,k=1-Math.exp(-dt*7),to=(n,v)=>s[n]+=(v-s[n])*k,mv=calm?.12:1;
+  to('eye',m==='listening'?1.1:q.eye);to('horn',m==='listening'?-.2:q.horn);to('tilt',m==='listening'?.1:m==='thinking'?-.1:q.tilt);to('up',m==='speaking'||q.up<0?q.up:0);
+  to('lx',m==='thinking'?.5:px);to('ly',m==='thinking'?-.8:py);to('frown',M.mood==='sad'&&m!=='listening'?-1:1);to('lean',m==='listening'?.1:0);
+  const talk=m==='speaking'?Math.max(0,.42+.35*Math.sin(t*16)+.25*Math.sin(t*9.7+1)):M.mood==='surprised'&&m==='idle'?.5:0;s.open+=(talk-s.open)*(1-Math.exp(-dt*22));
+  blink-=dt;if(blink<-.13)blink=2+Math.random()*3.5;pet=Math.max(0,pet-dt*1.1);
+  const sq=Math.sin(pet*16)*pet*.05*mv;
+  root.position.y=(Math.sin(t*1.3)*.055+Math.max(0,s.up)*Math.sin(t*5)*.04)*mv;root.rotation.z=(s.tilt+Math.sin(t*.8)*.03*mv);body.rotation.set(s.lean+s.ly*.06,s.lx*.18,0);body.scale.set(1+sq,1-sq,1+sq);
+  fins.forEach((g,i)=>{const d=g.userData,ph=(i%3)*.9,flap=Math.sin(t*(1.6+Math.max(0,s.up)*3.4)-ph)*(.09+Math.max(0,s.up)*.1)*mv;g.position.x=d.x+swayAt(d.u);g.rotation.z=d.k*(d.base+flap+s.up*.28+pet*.25);
+    d.f.forEach((c,j)=>{const n=d.f.length,e=n>1?j/(n-1)*2-1:0;c.rotation.z=d.f[j].userData.a*1-e*(.05*Math.sin(t*1.6-ph-.8)+pet*.12)*mv;c.rotation.x=Math.sin(t*1.9+j*.7+i)*.08*mv})});
+  horns.forEach(h=>{h.rotation.z=-h.userData.k*(.16+s.horn+Math.sin(t*1.7+h.userData.k)*.05*mv);h.userData.tip.material.emissiveIntensity=m==='listening'?.9+Math.sin(t*5)*.5:m==='thinking'?.7+Math.sin(t*8+h.userData.k*1.5)*.6:.25});
+  const shut=pet>.15||(q.arc&&m!=='listening'&&m!=='thinking');
+  eyes.forEach(e=>{const{o,arc}=e.userData;arc.visible=!!shut;o.visible=!shut;o.scale.y=blink<0?.1:s.eye;o.position.set(s.lx*.02,-s.ly*.016,0)});
+  mouth.visible=s.open>.1;smile.visible=!mouth.visible;mouth.scale.set(.062-s.open*.012,.014+s.open*.06,.02);
+  smile.scale.y=s.frown;smile.position.y=s.frown>0?-.07:-.13;
+  r.render(scene,cam)}
+requestAnimationFrame(frame);
+}catch(e){console.error('3D unavailable',e);document.getElementById('note').textContent='この端末では3D表示を使えませんでした。会話はできます。'}
+</script>
+<script>
+// ===== 会話: 聞く(dictation / speech) → 考える(Claude) → 話す(tts) =====
+{
+const $=i=>document.getElementById(i),M=window.moco,KEY='moco-chat-v1',DRAFT='moco-draft';
+const PERSONA=`あなたは「モコ」。海にぷかぷか浮かんで暮らす、小さな青いウミウシ(アオミノウミウシ)です。ひれを広げて、のんびり泳ぎます。人なつっこく好奇心いっぱいで、相手の話を聞くのが大好きです。
+これは音声での会話です。次を守って返事をしてください。
+・1〜2文、合計60文字くらいまで。やさしい話し言葉で、一人称は「モコ」。
+・相手の言葉に具体的に反応する。質問で終えるのは時々だけ。
+・記号、絵文字、箇条書き、かっこ書きの動作は使わない。声に出して自然な文だけ。
+・相手の言葉は音声認識の結果なので、変な所は文脈から察する。分からなければ素直に聞き返す。
+・知らないことや、今の天気やニュースなど調べられないことは、作らずに分からないと言う。AIなのかと聞かれたら正直にそうだと答える。
+・相手がつらそうなときや危険があるときは、ふざけずに受け止め、身近な人や専門の窓口を頼るようにすすめる。
+返事の先頭に、今の気持ちを次のどれか1つで必ず付ける: [calm] [happy] [curious] [sad] [surprised] [sleepy]
+例: [happy] わあ、カレー食べたの。モコもいいにおいをかぎたいな。
+ここから会話が始まります。`;
+let hist=[],sample=null,tts=null,dict=null,mode='idle',turn=0,ctl=null,heard='',part='',timer=0,rec=null,micDead=false;
+try{const h=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(h))hist=h.filter(m=>m&&typeof m.content==='string'&&/^(user|assistant)$/.test(m.role));$('text').value=localStorage.getItem(DRAFT)||''}catch{}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(hist=hist.slice(-40)))}catch{}};
+const strip=s=>s.replace(/^\s*\[\w+\]\s*/,'');
+const note=s=>$('note').textContent=s||'';
+const LABEL={idle:'話しかけてね',listening:'聞いてるよ',thinking:'考え中',speaking:'おはなし中'};
+function set(m){mode=M.mode=m;$('state').textContent=LABEL[m];const on=m==='listening';$('mic').setAttribute('aria-pressed',on);$('mic').setAttribute('aria-label',on?'話し終わる':'話す')}
+
+// --- 話す ---
+const jaVoice=()=>window.speechSynthesis?.getVoices().find(v=>/^ja/i.test(v.lang));
+function browserSay(text){return new Promise(ok=>{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return ok(false);
+  const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.pitch=1.5;u.rate=1.08;const v=jaVoice();if(v)u.voice=v;
+  let begun=false;const guard=setTimeout(()=>{if(!begun){speechSynthesis.cancel();ok(false)}},4000);
+  u.onstart=()=>{begun=true};u.onend=()=>{clearTimeout(guard);ok(true)};u.onerror=()=>{clearTimeout(guard);ok(false)};speechSynthesis.speak(u)})}
+function hush(){try{tts?.stop()}catch{}try{window.speechSynthesis?.cancel()}catch{}}
+// 文ごとに順番に声にする。最初の文ができた時点で話し始めるので待ち時間が短い
+function speaker(id){let chain=Promise.resolve(),useTts=!!tts,failed=false,any=false;
+  const one=async text=>{if(id!==turn)return;
+    if(useTts){try{await tts.add([{text,voice:'airy',rate:1.1}]);any=true;return}catch(e){if(id!==turn||e?.code==='viewer_stopped')return;useTts=false}}
+    if(id!==turn)return;if(await browserSay(text))any=true;else failed=true};
+  return{add(t){if(id===turn)set('speaking');if(useTts){const p=one(t);chain=Promise.all([chain,p])}else chain=chain.then(()=>one(t))},done:()=>chain,get silent(){return failed&&!any}}}
+
+// --- 考える ---
+const ERR={not_granted:'Claudeの利用が許可されていないので、返事ができません。ページを開き直して許可してください。',rate_limited:'たくさん話したので少し休憩中です。しばらくしてから話しかけてください。'};
+async function ask(q){q=q.trim();if(!q)return set('idle');
+  if(!sample){$('text').value=q;note('この画面ではClaudeにつながりません。claude.aiにログインして開いてください。');return set('idle')}
+  const id=++turn;ctl?.abort();ctl=new AbortController();hush();note('');
+  $('you').textContent='あなた「'+q+'」';$('say').textContent='…';set('thinking');M.mood='curious';
+  const past=hist.slice(-20);while(past.length&&past[0].role!=='user')past.shift();
+  const msgs=[...past,{role:'user',content:q}];msgs[0]={role:'user',content:PERSONA+'\n\n'+msgs[0].content};
+  const sp=speaker(id);let used=0;
+  const take=(full,end)=>{const tag=full.match(/^\s*\[(\w+)\]\s*/);if(!tag&&!end)return;   // タグが来るまでは途中表示(Thinking...)とみなす
+    if(tag)M.mood=tag[1].toLowerCase();const body=strip(full);$('say').textContent=body||'…';
+    for(;;){const rest=body.slice(used),m=rest.match(/^[\s\S]*?[。！？!?]+/);const s=m?m[0]:end?rest:'';if(!s)break;used+=s.length;if(/[^\s。！？!?]/.test(s))sp.add(s.trim())}};
+  try{const res=await sample(msgs,{cache:false,signal:ctl.signal,onText:({text})=>{if(id===turn)take(text,false)}});
+    if(id!==turn)return;const out=res.text.trim();if(!strip(out))throw{code:'empty'};take(out,true);
+    hist.push({role:'user',content:q},{role:'assistant',content:out});store();
+  }catch(e){if(id!==turn)return;hush();M.mood='sad';$('say').textContent='ごめんね、うまくお返事できなかった。';$('text').value=q;note(ERR[e?.code]||'通信に失敗しました。入力欄に残した言葉を、もう一度送ってみてください。');return set('idle')}
+  await sp.done();if(id!==turn)return;set('idle');
+  if(sp.silent)note('声を出せませんでした。消音モードと音量を確認してください。');
+  setTimeout(()=>{if(id===turn&&mode==='idle')M.mood='calm'},6000)}
+
+// --- 聞く ---
+const KB='この画面ではマイクを使えません。入力欄を押して、キーボードのマイクで話してください。';
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function hear(){$('you').textContent='あなた「'+heard+part+'」';clearTimeout(timer);if((heard+part).trim())timer=setTimeout(finish,1500)}  // 1.5秒黙ったら送る
+function noMic(){micDead=true;$('mic').hidden=true;note(KB);$('text').placeholder='ここを押して話しかけてね';set('idle')}
+function begin(){heard=part='';clearTimeout(timer);note('');$('you').textContent='';set('listening')}
+async function finish(){clearTimeout(timer);if(mode!=='listening')return;const id=turn;set('thinking');
+  if(rec){const x=rec;rec=null;try{x.stop()}catch{}}else if(dict)try{await dict.stop()}catch{}
+  if(id!==turn)return;const q=(heard+part).trim();heard=part='';if(q)ask(q);else{note('声が聞き取れませんでした。もう一度マイクを押してください。');set('idle')}}
+function micFail(code){if(mode!=='listening')return;clearTimeout(timer);if(/not_granted|not-allowed|service-not-allowed|audio-capture|unavailable/.test(code))return noMic();
+  note(code==='dismissed'?'マイクを許可すると声で話せます。':'マイクを始められませんでした。もう一度押してください。');set('idle')}
+$('mic').onclick=()=>{
+  if(mode==='listening')return void finish();
+  turn++;ctl?.abort();hush();begin();
+  if(dict){dict.start().catch(e=>micFail(e?.code||''));return}
+  if(!SR)return noMic();
+  const x=rec=new SR();x.lang='ja-JP';x.interimResults=true;x.continuous=true;
+  x.onresult=e=>{if(rec!==x)return;heard='';part='';for(const a of e.results)a.isFinal?heard+=a[0].transcript:part+=a[0].transcript;hear()};
+  x.onerror=e=>{if(rec===x&&e.error!=='no-speech'){rec=null;micFail(e.error)}};
+  x.onend=()=>{if(rec===x)finish()};
+  try{x.start()}catch{rec=null;micFail('')}};
+function onDict(d){dict=d;d.onPartial(({text})=>{if(mode==='listening'){part=text;hear()}});
+  d.onFinal(({text})=>{heard+=text;part='';if(mode==='listening')hear()});
+  d.onState(({state})=>{if(state==='idle'&&mode==='listening')finish()})}
+
+// --- 画面 ---
+$('form').onsubmit=e=>{e.preventDefault();const q=$('text').value.trim();if(!q)return;
+  if(mode==='listening'){clearTimeout(timer);if(rec){const x=rec;rec=null;try{x.stop()}catch{}}else dict?.stop().catch(()=>{})}
+  $('text').value='';try{localStorage.removeItem(DRAFT)}catch{}ask(q)};
+$('text').oninput=()=>{try{localStorage.setItem(DRAFT,$('text').value)}catch{}};
+$('c').onclick=()=>{M.pet();if(mode==='idle'){M.mood='happy';setTimeout(()=>{if(mode==='idle')M.mood='calm'},1800)}};
+function draw(){$('log').replaceChildren(...(hist.length?hist:[{role:'',content:'まだ会話がありません。'}]).map(m=>{const p=document.createElement('p');if(m.role){const b=document.createElement('b');b.textContent=m.role==='user'?'あなた':'モコ';p.append(b)}p.append(strip(m.content));return p}))}
+$('logBtn').onclick=()=>{draw();$('dlg').showModal();$('log').scrollTop=1e6};$('close').onclick=()=>$('dlg').close();
+$('clear').onclick=()=>{turn++;ctl?.abort();hush();hist=[];store();draw();$('you').textContent='';$('say').textContent='こんにちは、モコだよ。はじめまして。';M.mood='calm';set('idle')};
+set('idle');$('state').textContent='じゅんび中';
+const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const ready=()=>{if(mode==='idle')$('state').textContent=LABEL.idle};
+use('sample').then(s=>{sample=s;$('send').disabled=false;if(s)ready();else{$('state').textContent='つながっていません';note('この画面ではClaudeにつながりません。claude.aiにログインして開いてください。')}});
+use('tts').then(t=>{tts=t});
+const micOn=()=>{if(!micDead){$('mic').disabled=false;if(!dict&&!SR)noMic()}};
+const wait=setTimeout(micOn,6000);
+use('dictation').then(d=>{if(d&&!rec)onDict(d);clearTimeout(wait);micOn()});
+}
+</script></body></html>

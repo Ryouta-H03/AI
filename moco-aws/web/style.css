@@ -1,0 +1,38 @@
+:root{color-scheme:light dark;--sky1:light-dark(#fbffff,#c9eef6);--sky2:light-dark(#c4eef4,#0e4766);--panel:light-dark(#ffffff,#0b2742);--ink:light-dark(#14224f,#eefaff);--soft:light-dark(#4a5f86,#a5c8dc);--line:light-dark(#a9c9dd,#3b6c8c);--act:light-dark(#2447b8,#8be6f5);--onact:light-dark(#fff,#0b2742)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(circle at 50% 38%,var(--sky1) 12%,var(--sky2) 72%);color:var(--ink);font:500 16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:22px;padding:0 18px}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px}
+header{display:flex;align-items:center;gap:8px;padding:10px 16px;position:relative;z-index:2}
+h1{font-size:22px;line-height:1.1;margin:0;margin-inline-end:auto}
+.top{background:var(--panel);border:2px solid var(--line)}
+#stage{position:relative}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#stage canvas{touch-action:none;cursor:grab}
+#state{position:absolute;top:0;left:50%;translate:-50%;white-space:nowrap;margin:0;font-weight:700;font-size:15px;z-index:1;background:var(--panel);border-radius:16px;padding:4px 14px}
+footer{background:var(--panel);padding:14px 16px max(16px,env(safe-area-inset-bottom));z-index:1}
+footer>*{max-width:640px;margin-inline:auto}
+#you{margin-block:0;color:var(--soft);font-size:14px;min-height:22px;max-height:44px;overflow:auto}
+#say{margin-block:2px 12px;font-size:20px;line-height:1.45;font-weight:700;min-height:58px;max-height:29vh;overflow:auto}
+#note{margin-block:0 10px;font-size:14px}#note:empty{display:none}
+#form{display:flex;gap:8px;align-items:center}
+#mic{flex:none;width:64px;height:64px;border-radius:50%;padding:0;background:var(--act);color:var(--onact);display:grid;place-items:center}
+#mic svg{width:30px;height:30px}#mic[aria-pressed=true]{background:#d92f4b;color:#fff}
+#mic[hidden]{display:none}
+#text{flex:1;height:48px;font-size:16px;border:2px solid var(--line);border-radius:24px;background:transparent;padding:0 16px}
+#text::placeholder{color:var(--soft);opacity:1}
+#send{flex:none;background:transparent;border:2px solid var(--act);color:var(--act);font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+dialog{border:0;border-radius:24px;background:var(--panel);color:var(--ink);width:min(560px,calc(100% - 32px));max-height:80%;padding:20px}
+dialog::backdrop{background:#06182e99}
+dialog h2{font-size:20px;margin:0 0 8px}#log{overflow:auto;max-height:48vh}
+#log p{margin:0 0 12px}#log b{display:block;font-size:13px;color:var(--soft)}
+#vdlg label,#kdlg label{display:block;font-weight:700;margin-top:10px}#vsel{font:inherit;color:inherit;background:var(--panel);width:100%;height:48px;border:2px solid var(--line);border-radius:14px;padding:0 12px}#vrate{width:100%;height:44px;accent-color:var(--act)}#vnow{font-size:14px;margin:8px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:14px}
+.row button{border:2px solid var(--line);background:transparent}
+@media(max-height:560px){#say{font-size:17px;min-height:26px;margin-bottom:6px}#mic{width:48px;height:48px}footer{padding-top:8px}}
+#mic{width:auto;min-width:64px;padding:0 20px;border-radius:32px;grid-auto-flow:column;gap:8px;font-weight:700}
+#lag{margin:12px 0 0;font-size:14px}
+#key{width:100%;height:48px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:14px;background:transparent;color:inherit;padding:0 12px}
