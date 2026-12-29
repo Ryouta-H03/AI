@@ -12,7 +12,8 @@
     "build:single": "node scripts/build-single.mjs",
     "test": "node --test test/*.test.mjs",
     "test:e2e": "node test/e2e.cjs",
-    "fetch:public": "node scripts/fetch-news.mjs --public"
+    "fetch:public": "node scripts/fetch-news.mjs --public",
+    "test:desktop": "node test/desktop.cjs"
   },
   "dependencies": {
     "fast-xml-parser": "5.12.2"

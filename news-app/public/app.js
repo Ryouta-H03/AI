@@ -1,5 +1,7 @@
 import { GROUPS } from './genres.js';
 import { classify, matchesCustom, splitWords, normalize } from './classify.js';
+import { collect } from './desktop.js';
+import { receiveNews, sendNews } from './sync.js';
 
 const PAGE = 40;
 const $ = (id) => document.getElementById(id);
@@ -231,14 +233,141 @@ async function load() {
   return res.json();
 }
 
+const isNews = (d) => d && Array.isArray(d.articles) && Number.isFinite(Date.parse(d.updated));
+let updated = 0;
+
+function show(data) {
+  articles = data.articles.filter(isArticle).map(prepare);
+  updated = Date.parse(data.updated);
+  $('updated').textContent = `${new Date(updated).toLocaleString('ja-JP', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })} 更新`;
+  $('failed').textContent = isStrings(data.failed) && data.failed.length ? `今回取得できなかった配信元: ${data.failed.join('、')}` : '';
+  render();
+}
+
+// ---- デスクトップアプリでの自動更新 ----
+const EVERY = 30 * 60000;
+let desktop = null;
+let busy = false;
+let tried = 0;
+let waiting = null;
+let sent = false;
+let dbReady = Promise.resolve(null);
+
+function bar(text, label, onclick) {
+  $('auto').hidden = false;
+  $('auto-text').textContent = text;
+  $('auto-button').hidden = !label;
+  $('auto-button').textContent = label ?? '';
+  $('auto-button').onclick = onclick ?? null;
+}
+
+function showWaiting() {
+  $('fresh').hidden = true;
+  if (waiting) show(waiting);
+  waiting = null;
+  scrollTo(0, 0);
+}
+
+/** 届いたニュースを出す。読んでいる途中や入力中は一覧を動かさず、新着ボタンだけ出す。 */
+function receive(data) {
+  if (Date.parse(data.updated) <= updated) return 0;
+  store.set('cache', data);
+  const known = new Set(articles.map((a) => a.link));
+  const fresh = data.articles.filter((a) => isArticle(a) && !known.has(a.link)).length;
+  const reading = scrollY > 200 || $('dialog').open;
+  waiting = reading ? data : null;
+  $('fresh').hidden = !reading || !fresh;
+  $('fresh').textContent = `新しい記事 ${fresh}件を表示`;
+  if (!reading) show(data);
+  return fresh;
+}
+
+async function refresh() {
+  if (busy) return;
+  busy = true;
+  tried = Date.now();
+  bar('ニュースを更新しています…');
+  try {
+    const data = await collect(desktop, waiting?.articles ?? articles.map(({ tags, ...a }) => a));
+    const fresh = receive(data);
+    let note = '30分ごとに自動更新しています';
+    const db = await dbReady;
+    if (db && (fresh || !sent)) {
+      await sendNews(db, data).then(() => { sent = true; }, (e) => {
+        console.warn(e.message);
+        note += '(iPhoneなどへの反映は、次の更新でもう一度試します)';
+        sent = false;
+      });
+    }
+    bar(note, '今すぐ更新', refresh);
+  } catch (e) {
+    console.warn(e.message);
+    bar('更新できませんでした。インターネット接続を確かめてください。30分後にもう一度試します。', '今すぐ更新', refresh);
+  } finally { busy = false; }
+}
+
+async function startAuto(attempt = 0) {
+  const state = await desktop.permissions.state('full-access');
+  if (state === 'granted') {
+    const due = () => { if (Date.now() - Math.max(updated, tried) >= EVERY) refresh(); };
+    bar('30分ごとに自動更新しています', '今すぐ更新', refresh);
+    if (Date.now() - updated > 5 * 60000) refresh();
+    setInterval(due, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) due(); });
+  } else if (state === 'prompt') {
+    bar('このパソコンでニュースを取りに行けるようにすると、30分ごとに自動で更新します。', '自動更新を始める', async () => {
+      $('auto-button').hidden = true;
+      await desktop.permissions.request(['full-access']).catch(() => {});
+      startAuto();
+    });
+  } else if (state === 'denied') {
+    bar('自動更新が許可されていません。', '許可の設定を開く', () => desktop.permissions.manage().then(() => startAuto(), () => {}));
+  } else if (attempt < 10) {
+    setTimeout(startAuto, 3000, attempt + 1);
+  } else bar('このアプリでは自動更新を使えません。', 'もう一度試す', () => startAuto());
+}
+
+function drawIcon() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#e2c398';
+  g.beginPath(); g.roundRect(12, 12, 232, 232, 52); g.fill();
+  g.fillStyle = '#3b5530';
+  for (const [x, y, w, h] of [[56, 62, 144, 26], [56, 106, 66, 36], [134, 106, 66, 14], [134, 128, 66, 14], [56, 160, 40, 34], [108, 160, 40, 34], [160, 160, 40, 34]]) { g.beginPath(); g.roundRect(x, y, w, h, 5); g.fill(); }
+  return c.toDataURL('image/png');
+}
+
+async function offerInstall(install) {
+  const state = await install.state();
+  if (state === 'available') bar('デスクトップアプリにすると、ニュースを自動で更新できます。', 'アプリをインストール', () => install.request().then(() => offerInstall(install), () => {}));
+  else if (state === 'installed') bar('デスクトップアプリでは、ニュースが自動で更新されます。', install.open && 'アプリを開く', () => install.open().catch(() => {}));
+  else $('auto').hidden = true;
+}
+
+async function setupDesktop() {
+  if (!window.claude?.use) return;
+  dbReady = window.claude.use('db').catch(() => null);
+  const api = await window.claude.use('desktop');
+  if (!api?.fs) {
+    dbReady.then((db) => { if (db) receiveNews(db, (d) => { if (isNews(d)) receive(d); }); });
+    if (api?.install) await offerInstall(api.install);
+    return;
+  }
+  desktop = api;
+  desktop.app.dock.setIcon(drawIcon()).catch(() => {});
+  desktop.window.setOptions({ width: 1180, height: 820, minWidth: 380, minHeight: 480 }).catch(() => {});
+  await startAuto();
+}
+
+$('fresh').addEventListener('click', showWaiting);
 $('message').textContent = '読み込んでいます…';
 try {
   const data = await load();
-  articles = data.articles.filter(isArticle).map(prepare);
-  $('updated').textContent = `${new Date(data.updated).toLocaleString('ja-JP', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })} 更新`;
-  if (isStrings(data.failed) && data.failed.length) $('failed').textContent = `今回取得できなかった配信元: ${data.failed.join('、')}`;
-  render();
+  const cache = store.get('cache', isNews, null);
+  show(cache && Date.parse(cache.updated) > Date.parse(data.updated) ? cache : data);
 } catch {
   render();
   $('message').textContent = 'ニュースを読み込めませんでした。時間をおいて開き直してください。';
 }
+setupDesktop().catch((e) => console.warn(e.message));

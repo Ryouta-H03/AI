@@ -1,6 +1,6 @@
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { download, merge, parseFeed } from './feed.mjs';
-import { ALLOWED_HOSTS, SOURCES } from './sources.mjs';
+import { ALLOWED_HOSTS, SOURCES } from '../public/sources.js';
 
 const dir = new URL('../public/data/', import.meta.url);
 // Googleニュースの配信は個人での閲覧に限られるため、誰でも見られるサイトを作るときは使わない

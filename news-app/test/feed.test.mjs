@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { download, merge, parseFeed, safeLink, toText } from '../scripts/feed.mjs';
-import { ALLOWED_HOSTS, SOURCES } from '../scripts/sources.mjs';
+import { ALLOWED_HOSTS, SOURCES } from '../public/sources.js';
 import { GROUPS } from '../public/genres.js';
 
 const now = Date.parse('2026-12-29T00:00:00Z');
