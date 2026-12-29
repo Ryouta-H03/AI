@@ -60,8 +60,8 @@ const DATA = {
     });
     await step('もっと見る・検索', async () => {
       await tap('#groups', 'すべて');
-      assert.equal(await page.locator('#list li').count(), 40);
-      await page.click('#more'); assert.equal(await page.locator('#list li').count(), 65);
+      assert.equal(await page.locator('#list li:not(.day)').count(), 40);
+      await page.click('#more'); assert.equal(await page.locator('#list li:not(.day)').count(), 65);
       await page.fill('#search', 'ｌａｍｂｄａ'); assert.equal(await heading(), 'すべて 1件');
       await page.fill('#search', 'ない言葉'); assert.match(await page.textContent('#message'), /ありません/);
       await page.fill('#search', '');
@@ -82,6 +82,15 @@ const DATA = {
       await page.reload(); await page.waitForSelector('#list li'); assert.equal(await heading(), '<i>更新</i> 2件');
       await page.click('#edit'); await page.fill('#g-exclude', ''); await page.click('#g-save'); assert.equal(await heading(), '<i>更新</i> 3件');
       await page.click('#edit'); await page.click('#g-delete'); assert.equal(await heading(), 'マイジャンル 0件');
+    });
+    await step('途中まで読んでジャンルを変えると、新しい一覧の先頭に戻る', async () => {
+      await tap('#groups', 'すべて'); await page.evaluate(() => scrollTo(0, 3000)); await tap('#groups', '開発');
+      const [first, nav] = await page.evaluate(() => [document.querySelector('#list a').getBoundingClientRect().top, document.querySelector('nav').getBoundingClientRect().bottom]);
+      assert.ok(first > nav && first < 400, `${first} ${nav}`);
+    });
+    await step('保存ボタンとタブは指で押せる大きさ(44px以上)', async () => {
+      const small = await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.offsetParent && (b.offsetHeight < 44 || b.offsetWidth < 44)).length);
+      assert.equal(small, 0);
     });
     await step('横にはみ出さない(360px幅)', async () => {
       await page.setViewportSize({ width: 360, height: 700 }); await tap('#groups', 'クラウド'); await tap('#genres', 'AWS');

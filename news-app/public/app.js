@@ -70,7 +70,9 @@ function go(next) {
   store.set('view', view);
   shown = PAGE;
   render();
-  if (scrollY > document.querySelector('nav').offsetTop) scrollTo(0, document.querySelector('nav').offsetTop);
+  // 読み進めた途中でジャンルを変えたら、新しい一覧の先頭を見せる
+  const top = document.querySelector('.search').getBoundingClientRect().bottom + scrollY;
+  if (scrollY > top) scrollTo(0, top);
 }
 
 function renderNav() {
@@ -98,6 +100,34 @@ function renderNav() {
     button(t.name, t.id === topic, () => go({ genre, topic: t.id === topic ? '' : t.id }), select({ group, genre, topic: t.id }).length)));
 }
 
+function dayName(date) {
+  const start = (d) => new Date(d).setHours(0, 0, 0, 0);
+  const days = Math.round((start(Date.now()) - start(date)) / 864e5);
+  return days <= 0 ? '今日' : days === 1 ? '昨日' : new Date(date).toLocaleDateString('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' });
+}
+
+function bookmark() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  const path = document.createElementNS(ns, 'path');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  path.setAttribute('d', 'M7 4h10a1 1 0 0 1 1 1v15l-6-4.5L6 20V5a1 1 0 0 1 1-1z');
+  svg.append(path);
+  return svg;
+}
+
+/** 日付が変わるところに「今日」「昨日」の見出しを挟む。 */
+function withDays(items) {
+  let last = '';
+  return items.flatMap((a) => {
+    const day = dayName(a.date);
+    if (day === last) return [row(a)];
+    last = day;
+    return [el('li', { className: 'day' }, el('h3', {}, day)), row(a)];
+  });
+}
+
 function ago(date) {
   const min = Math.max(0, Math.floor((Date.now() - Date.parse(date)) / 60000));
   if (min < 60) return `${min}分前`;
@@ -116,7 +146,7 @@ function row(a) {
   };
   link.addEventListener('click', markRead);
   link.addEventListener('auxclick', markRead);
-  const save = el('button', { type: 'button', className: 'save', pressed: isSaved }, isSaved ? '保存済み' : '保存');
+  const save = el('button', { type: 'button', className: 'save', pressed: isSaved }, bookmark());
   save.setAttribute('aria-label', `${isSaved ? '保存を取り消す' : '保存する'}: ${a.title}`);
   save.addEventListener('click', () => {
     const { tags, ...plain } = a;
@@ -125,10 +155,9 @@ function row(a) {
     if (view.group === 'saved') render(); else li.replaceWith(row(a));
   });
   const names = [...a.tags].filter((t) => !t.includes('/')).map((t) => allGenres.get(t)?.name).slice(0, 3);
-  const meta = el('p', { className: 'meta' });
-  if (names.length) meta.append(el('b', {}, names.join('、')), ' ・ ');
-  meta.append(`${a.source} ・ ${ago(a.date)}`);
-  li.append(link, save, ...(a.summary ? [el('p', { className: 'sum' }, a.summary)] : []), meta);
+  const tags = names.length ? [el('p', { className: 'tags' }, ...names.map((n) => el('span', {}, n)))] : [];
+  const sum = a.summary ? [el('p', { className: 'sum' }, a.summary)] : [];
+  li.append(...tags, link, save, ...sum, el('p', { className: 'meta' }, `${a.source} ・ ${ago(a.date)}`));
   return li;
 }
 
@@ -142,9 +171,9 @@ function renderList() {
   const g = c || allGenres.get(view.genre);
   const topic = g?.topics?.find((t) => t.id === view.topic);
   const name = [g?.name ?? TABS.find((t) => t.id === view.group).name, topic?.name].filter(Boolean).join(' › ');
-  $('heading').textContent = `${name} ${items.length}件`;
+  $('heading').replaceChildren(`${name} `, el('span', {}, `${items.length}件`));
   $('edit').hidden = !c;
-  $('list').replaceChildren(...items.slice(0, shown).map(row));
+  $('list').replaceChildren(...(view.group === 'saved' ? items.slice(0, shown).map(row) : withDays(items.slice(0, shown))));
   $('more').hidden = items.length <= shown;
   $('message').textContent = items.length ? ''
     : view.group === 'my' && !custom.length ? '好きな言葉で、自分だけのジャンルを作れます。上の「+ ジャンルを作る」を押してください。'
