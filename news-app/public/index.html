@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>こまかいニュース</title>
+<meta name="claude:search" content="ITニュースをAWS、Azure、Claude、脆弱性などの細かいジャンルで絞り込んで読むニュースリーダー。ジャンルはさらにストレージやAIなどの話題に分かれ、好きな言葉で自分のジャンルも作れる。検索、保存、既読の記録ができる、木の天井と灯りのあるリビングを描いた、暖かい色の一覧画面。RSSリーダー、テックニュースアプリ。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <svg class="room" viewBox="0 0 2400 240" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+  <path class="sun" d="M1890 240l120-150h70l-120 150zM2040 240l120-150h36l-120 150z"/>
+  <path class="wood" d="M0 0H2400V30L1700 84L0 96z"/>
+  <path class="grain" d="M0 19L1700 17L2400 6M0 38L1700 34L2400 12M0 58L1700 50L2400 18M0 77L1700 67L2400 24M100 0V19M327 0V19M503 0V18M754 0V18M1026 0V18M1215 0V17M1388 0V17M1555 0V17M1710 0V17M1962 0V13M2252 0V8M55 19V38M261 19V38M544 18V37M831 18V36M1073 18V35M1293 17V35M1487 17V34M1664 17V34M1881 14V28M2085 11V22M2241 8V17M106 38V57M325 37V56M524 37V55M716 36V55M945 36V54M1169 35V53M1479 34V51M1724 33V49M1896 28V41M2201 18V27M139 57V76M418 56V74M631 55V73M826 54V72M1039 53V71M1310 52V69M1531 51V68M1703 50V67M1993 37V49M2219 26V35M2370 19V26M186 76V95M516 74V92M745 73V91M1025 71V89M1224 70V87M1479 68V86M1737 65V81M2040 46V58M2263 32V41"/>
+  <path class="beam" d="M0 96L1700 84L2400 30v5L1700 90L0 102z"/>
+  <path class="cord" d="M2150 49V91"/><circle class="glow" cx="2150" cy="112" r="42"/><circle class="lamp" cx="2150" cy="112" r="21"/>
+  <path class="weave" d="M2171 112Q2148 112 2132 123M2163 128Q2142 105 2129 111M2145 132Q2149 119 2132 101M2131 121Q2156 113 2164 97M2131 103Q2147 105 2167 100M2146 91Q2147 117 2165 126M2163 96Q2152 116 2153 133"/>
+  <path class="cord" d="M2212 45V64"/><circle class="glow" cx="2212" cy="88" r="48"/><circle class="lamp" cx="2212" cy="88" r="24"/>
+  <path class="weave" d="M2236 88Q2213 96 2188 88M2227 107Q2213 82 2188 90M2207 111Q2210 87 2221 66M2190 98Q2210 82 2234 79M2190 77Q2208 88 2235 81M2207 65Q2204 90 2228 106M2227 69Q2212 89 2198 108"/>
+  <path class="cord" d="M2274 40V99"/><circle class="glow" cx="2274" cy="118" r="38"/><circle class="lamp" cx="2274" cy="118" r="19"/>
+  <path class="weave" d="M2293 118Q2274 119 2269 136M2286 133Q2278 111 2269 100M2270 137Q2271 123 2264 102M2257 126Q2273 121 2280 100M2257 110Q2270 119 2293 122M2270 99Q2276 110 2283 134M2286 103Q2276 120 2271 137"/>
+  <path class="stem" d="M2348 206C2346 180 2352 160 2344 132M2348 186C2356 168 2364 160 2368 146M2347 178C2338 164 2330 158 2326 150"/>
+  <ellipse class="leaf" cx="2344" cy="122" rx="13" ry="6.5" transform="rotate(-90 2344 122)"/>
+  <ellipse class="leaf deep" cx="2332" cy="128" rx="13" ry="6.5" transform="rotate(-150 2332 128)"/>
+  <ellipse class="leaf" cx="2357" cy="128" rx="13" ry="6.5" transform="rotate(-30 2357 128)"/>
+  <ellipse class="leaf" cx="2330" cy="140" rx="13" ry="6.5" transform="rotate(170 2330 140)"/>
+  <ellipse class="leaf deep" cx="2359" cy="143" rx="13" ry="6.5" transform="rotate(10 2359 143)"/>
+  <ellipse class="leaf" cx="2370" cy="136" rx="13" ry="6.5" transform="rotate(-60 2370 136)"/>
+  <ellipse class="leaf" cx="2380" cy="148" rx="13" ry="6.5" transform="rotate(10 2380 148)"/>
+  <ellipse class="leaf deep" cx="2320" cy="142" rx="13" ry="6.5" transform="rotate(-120 2320 142)"/>
+  <ellipse class="leaf" cx="2314" cy="154" rx="13" ry="6.5" transform="rotate(170 2314 154)"/>
+  <ellipse class="leaf" cx="2333" cy="157" rx="13" ry="6.5" transform="rotate(60 2333 157)"/>
+  <ellipse class="leaf deep" cx="2362" cy="162" rx="13" ry="6.5" transform="rotate(40 2362 162)"/>
+  <ellipse class="leaf" cx="2338" cy="168" rx="13" ry="6.5" transform="rotate(150 2338 168)"/>
+  <ellipse class="leaf" cx="2374" cy="160" rx="13" ry="6.5" transform="rotate(50 2374 160)"/>
+  <path class="pot" d="M2326 200h44c6 14 4 30-6 40h-32c-10-10-12-26-6-40z"/><path class="rib" d="M2334 201c-4 14-3 28 3 39M2343 201c-2 14-2 28 1 39M2353 201c2 14 2 28-1 39M2362 201c4 14 3 28-3 39"/>
+  </svg>
+  <div class="title">
+    <h1>こまかいニュース</h1>
+    <p id="updated"></p>
+  </div>
+</header>
+<div class="auto" id="auto" hidden><p id="auto-text" role="status"></p><button id="auto-button" type="button"></button></div>
+<div class="layout">
+<label class="search"><span class="sr">記事を検索</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="search" type="search" placeholder="記事を検索" autocomplete="off" maxlength="100"></label>
+<nav aria-label="ジャンル">
+  <div class="row tabs" id="groups"></div>
+  <div class="row chips" id="genres"></div>
+</nav>
+<div class="row chips small" id="topics" role="group" aria-label="話題"></div>
+<main>
+  <div class="head">
+    <h2 id="heading" aria-live="polite"></h2>
+    <button id="edit" type="button" hidden>編集</button>
+    <label class="check"><input id="unread" type="checkbox"> 未読だけ</label>
+  </div>
+  <p id="message" role="status"></p>
+  <ol id="list"></ol>
+  <button id="more" type="button" hidden>もっと見る</button>
+</main>
+</div>
+<button id="fresh" type="button" hidden></button>
+<footer><p id="failed"></p><p>記事の著作権は各配信元にあります。見出しを押すと配信元のページが開きます。</p></footer>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <form id="form">
+    <h2 id="dialog-title"></h2>
+    <label for="g-name">ジャンル名</label>
+    <input id="g-name" maxlength="20" placeholder="例:S3とコスト" autocomplete="off" required>
+    <label for="g-words">含む言葉(どれか1つ。「、」区切り)</label>
+    <textarea id="g-words" rows="3" maxlength="500" placeholder="例:S3、Glacier、コスト削減" required></textarea>
+    <label for="g-exclude">除く言葉(なくても可)</label>
+    <input id="g-exclude" maxlength="300" placeholder="例:求人、セミナー" autocomplete="off">
+    <p id="preview" role="status"></p>
+    <div class="buttons">
+      <button id="g-delete" type="button" hidden>削除</button>
+      <button id="g-cancel" type="button">やめる</button>
+      <button id="g-save" type="submit" class="primary">保存</button>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
