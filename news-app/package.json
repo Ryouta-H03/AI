@@ -1,0 +1,20 @@
+{
+  "name": "news-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "fetch": "node scripts/fetch-news.mjs",
+    "start": "node scripts/serve.mjs",
+    "build:single": "node scripts/build-single.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:e2e": "node test/e2e.cjs",
+    "fetch:public": "node scripts/fetch-news.mjs --public"
+  },
+  "dependencies": {
+    "fast-xml-parser": "5.12.2"
+  }
+}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>こまかいニュース</title>
+<meta name="claude:search" content="ITニュースをAWS、Azure、Claude、脆弱性などの細かいジャンルで絞り込んで読むニュースリーダー。ジャンルはさらにストレージやAIなどの話題に分かれ、好きな言葉で自分のジャンルも作れる。検索、保存、既読の記録ができる、白地に赤の一覧画面。RSSリーダー、テックニュースアプリ。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>こまかいニュース</h1>
+    <p id="updated"></p>
+  </div>
+  <label class="search"><span class="sr">記事を検索</span><input id="search" type="search" placeholder="記事を検索" autocomplete="off" maxlength="100"></label>
+</header>
+<nav aria-label="ジャンル">
+  <div class="row tabs" id="groups"></div>
+  <div class="row chips" id="genres"></div>
+  <div class="row chips small" id="topics"></div>
+</nav>
+<main>
+  <div class="head">
+    <h2 id="heading" aria-live="polite"></h2>
+    <button id="edit" type="button" hidden>編集</button>
+    <label class="check"><input id="unread" type="checkbox"> 未読だけ</label>
+  </div>
+  <p id="message" role="status"></p>
+  <ol id="list"></ol>
+  <button id="more" type="button" hidden>もっと見る</button>
+</main>
+<footer><p id="failed"></p><p>記事の著作権は各配信元にあります。見出しを押すと配信元のページが開きます。</p></footer>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <form id="form">
+    <h2 id="dialog-title"></h2>
+    <label for="g-name">ジャンル名</label>
+    <input id="g-name" maxlength="20" placeholder="例:S3とコスト" autocomplete="off" required>
+    <label for="g-words">含む言葉(どれか1つ。「、」区切り)</label>
+    <textarea id="g-words" rows="3" maxlength="500" placeholder="例:S3、Glacier、コスト削減" required></textarea>
+    <label for="g-exclude">除く言葉(なくても可)</label>
+    <input id="g-exclude" maxlength="300" placeholder="例:求人、セミナー" autocomplete="off">
+    <p id="preview" role="status"></p>
+    <div class="buttons">
+      <button id="g-delete" type="button" hidden>削除</button>
+      <button id="g-cancel" type="button">やめる</button>
+      <button id="g-save" type="submit" class="primary">保存</button>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
