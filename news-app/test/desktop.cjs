@@ -108,7 +108,7 @@ const item = (t, l, x = '') => `<item><title>${t}</title><link>${l}</link><pubDa
     await step('curlは固定の引数で、https・許可済みの配信元だけに接続する', async () => {
       const { ALLOWED_HOSTS } = await import('../public/sources.js');
       for (const c of calls) {
-        assert.equal(c[0], '/usr/bin/curl'); assert.equal(c[1], '-q'); assert.ok(c.includes('=https'));
+        assert.equal(c[0], '/usr/bin/curl'); assert.equal(c[1], '-q'); assert.equal(c[2], '--globoff'); assert.ok(c.includes('=https'));
         assert.ok(ALLOWED_HOSTS.has(new URL(c[c.indexOf('--url') + 1]).hostname));
       }
     });

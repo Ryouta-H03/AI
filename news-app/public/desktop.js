@@ -49,7 +49,7 @@ async function get(desktop, curl, url, file) {
   for (let hop = 0; hop < 4; hop++) {
     assertAllowed(target, ALLOWED_HOSTS);
     const info = await run(desktop, curl, [
-      '-q', '-sS', '--compressed', '--proto', '=https', '--max-time', '25', '--max-filesize', String(MAX_BYTES),
+      '-q', '--globoff', '-sS', '--compressed', '--proto', '=https', '--max-time', '25', '--max-filesize', String(MAX_BYTES),
       '-A', USER_AGENT, '-H', `Accept: ${ACCEPT}`, '-o', file, '-w', '%{http_code} %{redirect_url}', '--url', target.href,
     ]);
     const [status, location] = info.trim().split(' ');
