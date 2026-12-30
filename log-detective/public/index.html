@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>ログ探偵</title>
+<meta name="claude:search" content="作りもののログを読んで、障害の原因を当てる練習。机の上の印刷用紙から手がかりの行を選んで印をつけ、原因を推理する。ディスク、証明書、メモリ、IAMの権限、データベースの接続、DNS、429のやり直し、不正ログインの8つの事件。障害対応、SRE、AWS、Azureの学習。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="in"><h1><a href="#">ログ探偵</a></h1><p id="count"></p></header>
+<main>
+  <section id="list" class="in"></section>
+  <section id="case" hidden>
+    <div class="in brief"><h2 id="title" tabindex="-1"></h2><p id="report"></p></div>
+    <div class="desk"><div class="in"><ol id="log" class="paper" aria-label="ログ"></ol></div></div>
+    <div class="in work" id="work" aria-live="polite"></div>
+  </section>
+</main>
+<footer class="in"><p>ログと会社はすべて作りものです。本物の障害では、変える前に記録を残し、チームの手順に従ってください。</p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
