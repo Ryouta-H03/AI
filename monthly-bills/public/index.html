@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>毎月のもの</title>
+<meta name="claude:search" content="サブスク、家賃、通信費など、毎月と毎年の支払いを壁の暦に並べる一覧。次の引き落とし、1か月と1年の合計、やめるか考え中のものをやめたときに浮く金額がわかる。口座やカードとはつながない。サブスク管理、固定費、家計。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="in"><h1>毎月のもの</h1><button id="new" class="primary" type="button">支払いを足す</button></header>
+<main class="in">
+  <section id="sum" aria-label="合計"></section>
+  <section class="wall" aria-labelledby="ym">
+    <div class="rings" aria-hidden="true"></div>
+    <div class="turn"><button id="prev" type="button" aria-label="前の月"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7"/></svg></button><h2 id="ym" aria-live="polite"></h2><button id="next" type="button" aria-label="次の月"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7"/></svg></button></div>
+    <div id="cal"></div>
+    <p id="month-sum"></p>
+  </section>
+  <section id="list"></section>
+</main>
+<footer class="in"><p>引き落としの日が土日や祝日だと、実際は前後にずれることがあります。口座やカードとはつながっていません。</p></footer>
+<div id="toast" role="status" hidden><span id="said"></span><button id="undo" type="button">元に戻す</button></div>
+<dialog id="card" aria-labelledby="card-title">
+  <form id="form">
+    <div class="top"><h2 id="card-title"></h2><button id="close" type="button">閉じる</button></div>
+    <label for="name">名前</label><input id="name" maxlength="30" autocomplete="off" required placeholder="動画サービス、家賃など">
+    <label for="yen">金額(円)</label><input id="yen" inputmode="numeric" autocomplete="off" required maxlength="14">
+    <fieldset class="cycle"><legend>払う間隔</legend>
+      <label><input type="radio" name="cycle" value="month">毎月</label><label><input type="radio" name="cycle" value="year">毎年</label>
+    </fieldset>
+    <div class="when"><span id="month-box"><select id="month" aria-label="月"></select></span><span><select id="day" aria-label="日"></select></span></div>
+    <label class="check"><input type="checkbox" id="doubt">やめるか考え中</label>
+    <p id="wrong" role="alert"></p>
+    <div class="ends"><button class="primary" type="submit">保存する</button><button id="end" type="button">やめた</button><button id="erase" type="button">この記録を消す</button></div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
