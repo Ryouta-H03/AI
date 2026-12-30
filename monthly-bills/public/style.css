@@ -1,0 +1,84 @@
+/* 部屋の壁にかけた、紙の暦。払う日には藍色の印、考え中のものは赤みのある印。 */
+:root{color-scheme:light dark;
+--wall:light-dark(#faf6ee,#211a15);--ink:light-dark(#3b2f26,#f3e9dc);--sub:light-dark(#6c5e53,#c2b2a0);--soft:light-dark(#f0e7d8,#3a2f26);--line:light-dark(#e0d4c1,#4a3c30);--paper:light-dark(#fffefb,#33291f);
+--bar:light-dark(#b98f5c,#7a5b3b);--wire:light-dark(#8d8478,#a59a8c);
+--denim:light-dark(#40566a,#a6bfd4);--leaf:light-dark(#4d6a3b,#a9c48d);--on:light-dark(#fffefb,#211a15);--brick:light-dark(#96402c,#f0a48e);
+--round:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Kosugi Maru","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.7 -apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
+h1,h2,h3,button,legend{font-family:var(--round)}
+h1,h2,h3,p{margin:0}
+.in{max-width:1080px;margin-inline:auto;padding-inline:16px}
+:focus-visible{outline:3px solid var(--denim);outline-offset:2px}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:22px;background:var(--soft);color:var(--ink);font-size:16px;cursor:pointer}
+.primary{background:var(--leaf);color:var(--on);font-weight:700}
+button:disabled{opacity:.6;cursor:default}
+input:not([type=radio],[type=checkbox]),select{width:100%;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:inherit;font:inherit}
+footer{padding-block:26px 110px;color:var(--sub);font-size:14px}
+#toast{position:fixed;z-index:2;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;width:max-content;max-width:calc(100vw - 24px);padding:8px 10px 8px 20px;border-radius:24px;background:#3b2f26;color:#fffaf0;box-shadow:0 0 0 1px #fff2,0 8px 24px #0005}
+#said{flex:1 1 auto;margin-right:8px;overflow-wrap:anywhere}
+#toast button{padding-inline:12px;background:none;color:#cfe3b6;font-weight:700}
+dialog{width:min(420px,calc(100vw - 24px));padding:20px;border:0;border-radius:24px;background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#2a1d1299}
+.top{display:flex;align-items:center;gap:10px}
+.top h2{flex:1;overflow-wrap:anywhere}
+dialog label,legend{padding:0;font-size:15px}
+fieldset{display:flex;flex-wrap:wrap;gap:0 20px;margin:12px 0 0;padding:0;border:0}
+fieldset label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--leaf)}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#erase{grid-column:1/-1;background:none;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding-block:20px 12px}
+h1{font-size:clamp(26px,6.6vw,38px);line-height:1.2}
+main{display:grid;gap:22px}
+#sum p{line-height:1.5}
+#sum .big{font:700 17px/1.5 var(--round);color:var(--sub)}
+#sum .big b{margin-inline:6px 2px;font-size:clamp(34px,10vw,50px);line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+#sum .cut{margin-block:10px;padding:12px 16px;border-radius:14px;background:light-dark(#f6e4da,#46302a)}
+/* 暦 */
+.wall{position:relative;margin-top:12px;padding:26px 12px 14px;border-radius:4px 4px 10px 10px;background:var(--paper);box-shadow:0 12px 28px #3b1f0022,0 1px 3px #3b1f0033}
+.rings{position:absolute;left:0;right:0;top:-10px;height:24px;border-radius:4px;background:linear-gradient(var(--bar),var(--bar)) 0 0/100% 12px no-repeat}
+.rings::after{content:"";position:absolute;inset:3px 16px 0;background:radial-gradient(ellipse 4px 9px at 50% 50%,#0000 0 60%,var(--wire) 62% 92%,#0000 95%) 0 0/26px 20px round}
+.turn{display:flex;align-items:center;justify-content:space-between}
+.turn h2{font-size:22px}
+.turn button{display:grid;place-items:center;width:44px;padding:0;background:none}
+.turn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);margin-top:4px}
+#cal .w{padding-block:4px;text-align:center;font:14px var(--round);color:var(--sub)}
+#cal .d{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:46px;padding:4px 2px;border-top:1px solid var(--line);line-height:1.3}
+#cal .n{display:grid;place-items:center;min-width:32px;height:32px;border-radius:50%;font-variant-numeric:tabular-nums}
+#cal .pay .n{background:var(--denim);color:var(--on);font-weight:700}
+#cal .doubt .n{background:var(--brick)}
+#cal .now .n{outline:2px solid var(--ink);outline-offset:2px}
+#cal .tag{display:none}
+#month-sum{margin-top:10px;text-align:right;color:var(--sub)}
+#month-sum b{color:var(--ink);font-family:var(--round)}
+/* 一覧 */
+#list h2{margin-bottom:2px;font-size:19px}
+#list ul{margin:0 0 22px;padding:0;list-style:none}
+#list li{border-bottom:1px solid var(--line)}
+#list li button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:11px 4px;border-radius:0;background:none;text-align:left;line-height:1.45}
+#list strong{display:block;font:700 17px/1.45 var(--round);overflow-wrap:anywhere}
+#list small{font:14px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--sub)}
+#list .yen{flex:none;font-weight:700;font-variant-numeric:tabular-nums}
+#list em{color:var(--brick);font-style:normal;font-weight:700}
+#list .ended strong{text-decoration:line-through;text-decoration-thickness:2px;font-weight:400}
+#list .none{padding:14px 0;color:var(--sub)}
+/* 入力 */
+#form{display:grid;gap:6px}
+#form .top{margin-bottom:6px}
+#form>input{margin-bottom:8px;background:var(--wall)}
+select{background:var(--wall)}
+.when{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}
+#wrong{color:var(--brick);font-weight:700}#wrong:empty{display:none}
+@media(min-width:900px){
+main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px 40px;align-items:start;grid-template-rows:auto 1fr}
+.wall{grid-area:1/1/3/2;padding:30px 20px 18px}
+#cal .d{align-items:stretch;min-height:84px;padding:6px 4px}
+#cal .n{align-self:center}
+#cal .tag{display:block;overflow:hidden;padding:1px 6px;border-radius:5px;background:var(--soft);font-size:14px;white-space:nowrap;text-overflow:ellipsis}
+}
