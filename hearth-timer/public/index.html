@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>暖炉タイマー</title>
+<meta name="claude:search" content="暖炉の火が燃えている間だけ、1つのことに集中するタイマー。15分、25分、50分から選ぶと火がつき、残り時間といっしょに小さくなる。終わると薪が1本積まれ、1週間の集中した時間が見える。ポモドーロ、勉強、作業用タイマー。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="in"><h1>暖炉タイマー</h1><label class="sound"><input type="checkbox" id="sound" checked>終わりに音を鳴らす</label></header>
+<main class="in">
+  <section class="room" id="room">
+    <svg viewBox="0 0 400 300" aria-hidden="true">
+      <defs><radialGradient id="g"><stop offset="0" stop-color="#ffb347" stop-opacity=".75"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
+      <rect class="chimney" x="92" y="0" width="216" height="50"/>
+      <rect class="stone" x="62" y="62" width="276" height="212" rx="4"/>
+      <path class="seams" d="M62 104h52M62 146h52M62 188h52M62 230h52M286 104h52M286 146h52M286 188h52M286 230h52M88 104v42M88 188v42M312 104v42M312 188v42M140 62v28M200 62v28M260 62v28"/>
+      <rect class="shelf" x="40" y="46" width="320" height="18" rx="4"/>
+      <path class="hole" d="M114 274V152c0-42 30-62 86-62s86 20 86 62v122z"/>
+      <circle class="glow" cx="200" cy="222" r="112" fill="url(#g)"/>
+      <g class="logs"><rect x="138" y="244" width="124" height="18" rx="9"/><rect x="152" y="230" width="98" height="17" rx="8.5" transform="rotate(-7 200 238)"/><circle cx="147" cy="253" r="6"/><circle cx="253" cy="253" r="6"/></g>
+      <g class="embers"><path d="M158 243h26M196 246h34M212 238h22"/></g>
+      <g id="fire"><g class="flame f1"><path d="M200 124c10 30 50 50 44 88-4 24-22 34-44 34s-42-11-44-36c-2-22 16-30 22-46 5 8 8 12 10 18 10-16 16-34 12-58z"/></g><g class="flame f2"><path d="M203 164c4 20 27 32 24 56-2 16-13 25-27 25s-27-9-27-26c0-14 10-20 14-30 4 5 5 8 6 12 6-10 11-22 10-37z"/></g><g class="flame f3"><path d="M200 200c3 12 14 17 13 30-1 10-6 15-13 15s-14-5-14-15c0-12 11-17 14-30z"/></g></g>
+      <rect class="base" x="44" y="272" width="312" height="14" rx="3"/>
+      <g class="plant"><path d="M64 24C50 18 48 6 52-2c10 4 14 14 12 26zM66 24C64 10 72 0 82-2c2 12-4 22-16 26z"/><path class="pot" d="M54 24h22l-3 22H57z"/></g>
+      <g class="books"><rect x="296" y="16" width="11" height="30"/><rect x="309" y="10" width="13" height="36"/><rect x="324" y="19" width="10" height="27"/></g>
+    </svg>
+    <p id="left" role="timer"></p>
+  </section>
+  <section class="panel">
+    <form id="start">
+      <label for="what">何をしますか(なくてもかまいません)</label>
+      <input id="what" maxlength="40" autocomplete="off" enterkeyhint="done">
+      <fieldset><legend>時間</legend><div id="lengths"></div></fieldset>
+      <button class="primary" type="submit">火をつける</button>
+    </form>
+    <div id="burning" hidden><h2 id="doing" tabindex="-1"></h2><div class="buttons"><button id="hold" class="primary" type="button"></button><button id="stop" type="button">ここで終える</button></div></div>
+    <p id="said" role="status"></p>
+    <section class="week"><h2 id="sum"></h2><div id="days"></div></section>
+  </section>
+</main>
+<footer class="in"><p>画面を閉じても時間は進みます。ただし、iPhoneがロック中のときや、ページを閉じているときは音が鳴りません。大事な時刻には、端末のアラームも使ってください。</p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
