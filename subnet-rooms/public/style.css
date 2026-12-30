@@ -1,0 +1,74 @@
+/* 上から見た家の間取り図。壁は濃い木の色、床は部屋ごとに板、たたみ、タイルの色を変える。 */
+:root{color-scheme:light dark;
+--wall:light-dark(#faf6ee,#211a15);--ink:light-dark(#3b2f26,#f3e9dc);--sub:light-dark(#6c5e53,#c2b2a0);--soft:light-dark(#f0e7d8,#3a2f26);--line:light-dark(#e0d4c1,#4a3c30);--paper:light-dark(#fffefb,#33291f);
+--beam:light-dark(#6b5038,#c0a486);--yard:light-dark(#eef0e2,#2a2d24);
+--f0:light-dark(#ecd3ac,#5d4729);--f1:light-dark(#d5dfb9,#46532f);--f2:light-dark(#cbdae3,#36495a);--f3:light-dark(#efcdbd,#63402f);--f4:light-dark(#e3d9c8,#4f463a);
+--denim:light-dark(#40566a,#a6bfd4);--leaf:light-dark(#4d6a3b,#a9c48d);--on:light-dark(#fffefb,#211a15);--brick:light-dark(#96402c,#f0a48e);
+--round:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Kosugi Maru","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.7 -apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
+h1,h2,h3,button,legend{font-family:var(--round)}
+h1,h2,h3,p{margin:0}
+.in{max-width:1080px;margin-inline:auto;padding-inline:16px}
+:focus-visible{outline:3px solid var(--denim);outline-offset:2px}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:22px;background:var(--soft);color:var(--ink);font-size:16px;cursor:pointer}
+.primary{background:var(--leaf);color:var(--on);font-weight:700}
+button:disabled{opacity:.6;cursor:default}
+input:not([type=radio]){width:100%;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:inherit;font:inherit}
+#toast{position:fixed;z-index:2;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;width:max-content;max-width:calc(100vw - 24px);padding:8px 10px 8px 20px;border-radius:24px;background:#3b2f26;color:#fffaf0;box-shadow:0 0 0 1px #fff2,0 8px 24px #0005}
+#said{flex:1 1 auto;margin-right:8px;overflow-wrap:anywhere}
+#toast button{padding-inline:12px;background:none;color:#cfe3b6;font-weight:700}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding-block:20px 12px}
+h1{font-size:clamp(25px,6.4vw,38px);line-height:1.2}
+#cloud{display:flex;padding:4px;border-radius:26px;background:var(--soft)}
+#cloud button{background:none}
+#cloud [aria-pressed=true]{background:var(--denim);color:var(--on);font-weight:700}
+main{display:grid;gap:22px}
+label{font-size:15px}
+#home{font:18px var(--mono)}
+#home[aria-invalid=true]{border:2px solid var(--brick)}
+#home-note{margin-top:4px;font-size:15px;color:var(--sub)}
+#home[aria-invalid=true]+#home-note,#wrong,#over{color:var(--brick);font-weight:700}
+#add{display:grid;grid-template-columns:1fr 104px auto;align-items:end;gap:8px;margin-top:12px}
+#wrong:empty,#over:empty{display:none}#wrong,#over{margin-top:8px}
+/* 間取り図 */
+#house{position:relative;aspect-ratio:1;border:5px solid var(--beam);border-radius:4px;background:var(--yard);box-shadow:0 10px 26px #3b1f0026}
+#house>*{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding:2px;overflow:hidden;border:2px solid var(--beam);border-radius:0;font-size:15px;line-height:1.35;text-align:center}
+#house span{overflow:hidden;max-width:100%;text-overflow:ellipsis;white-space:nowrap}
+#house b{overflow:hidden;max-width:100%;text-overflow:ellipsis;white-space:nowrap;font-family:var(--round)}
+#house .big b{font-size:19px}
+#house .cidr{font:14px var(--mono)}
+#house .yard{border-style:dashed;border-width:1px;color:var(--sub);background:none;font-size:14px}
+.f0{background:repeating-linear-gradient(90deg,#0000 0 21px,light-dark(#b98f5c38,#0003) 21px 22px),var(--f0)}
+.f1{background:repeating-linear-gradient(0deg,#0000 0 5px,light-dark(#7a8a4a26,#0002) 5px 6px),var(--f1)}
+.f2{background:repeating-linear-gradient(0deg,#0000 0 21px,light-dark(#40566a24,#0003) 21px 22px),repeating-linear-gradient(90deg,#0000 0 21px,light-dark(#40566a24,#0003) 21px 22px),var(--f2)}
+.f3{background:var(--f3)}
+.f4{background:repeating-linear-gradient(45deg,#0000 0 9px,light-dark(#8d7a6026,#0003) 9px 10px),var(--f4)}
+#house [aria-pressed=true]{z-index:1;outline:4px solid var(--denim);outline-offset:-4px}
+#scale{margin-top:10px;font-size:15px;color:var(--sub)}
+/* くわしく */
+#detail h2{font-size:22px;overflow-wrap:anywhere}
+#detail h2 span{margin-left:8px;font:18px var(--mono)}
+#detail .sum{margin-top:4px}
+#detail dl{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;margin:10px 0 0;font-size:15px}
+#detail dt{font-family:var(--mono)}#detail dd{margin:0;color:var(--sub)}
+#detail h3{margin-top:14px;font-size:16px}
+/* 一覧 */
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rooms h2{font-size:19px}
+#rooms{margin:8px 0 0;padding:0;list-style:none}
+#rooms li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+#rooms .no{display:grid;place-items:center;width:30px;height:30px;border-radius:6px;font:700 15px var(--round)}
+#rooms strong{display:block;font:700 16px/1.45 var(--round);overflow-wrap:anywhere}
+#rooms small{display:block;font-size:14px;color:var(--sub);line-height:1.45}
+#rooms code{font:15px var(--mono);color:var(--ink)}
+#rooms button{padding-inline:12px;background:none;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+footer{padding-block:26px 100px;color:var(--sub);font-size:14px}
+@media(min-width:900px){
+main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px 36px;align-items:start;grid-template-rows:auto auto 1fr}
+.plan{grid-area:1/1/4/2}#house{aspect-ratio:5/4}
+}
