@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>サブネットの間取り</title>
+<meta name="claude:search" content="VPCやVNetを家、サブネットを部屋に見立てて、IPアドレスの割り当てを間取り図で考える道具。部屋の名前と台数を入れると、AWSとAzureの決まりに合うCIDRを自動で割り当てる。使えない5つのアドレスの理由もわかる。サブネット計算、CIDR、ネットワーク設計。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="in"><h1>サブネットの間取り</h1><div id="cloud" role="group" aria-label="クラウド"><button type="button" data-cloud="aws">AWS</button><button type="button" data-cloud="azure">Azure</button></div></header>
+<main class="in">
+  <section class="set">
+    <label for="home">家の範囲(<span id="home-kind"></span>)</label>
+    <input id="home" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20">
+    <p id="home-note" role="status"></p>
+    <form id="add">
+      <div><label for="name">部屋の名前</label><input id="name" maxlength="24" autocomplete="off" placeholder="web、dbなど"></div>
+      <div><label for="need">つなぐ台数</label><input id="need" inputmode="numeric" autocomplete="off" maxlength="9"></div>
+      <button class="primary" type="submit">足す</button>
+    </form>
+    <p id="wrong" role="alert"></p>
+  </section>
+  <section class="plan" aria-label="間取り図"><div id="house"></div><p id="scale"></p></section>
+  <section id="detail" aria-live="polite"></section>
+  <section class="rooms"><div class="row"><h2>部屋の一覧</h2><button id="copy" type="button">表をコピー</button></div><p id="over" role="alert"></p><ol id="rooms"></ol></section>
+</main>
+<footer class="in"><p>部屋は、大きい順にすき間なく並べます。足したり消したりすると番号が変わるので、作る前の計画に使ってください。もう動いているサブネットの範囲は、あとから簡単には変えられません。</p></footer>
+<div id="toast" role="status" hidden><span id="said"></span><button id="undo" type="button">元に戻す</button></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
