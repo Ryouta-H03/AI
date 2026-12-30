@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>構成図パズル</title>
+<meta name="claude:search" content="お題に合うクラウドの部品を選び、青い図面の空欄に置いて構成図を完成させるパズル。AWSとAzureを切り替えられ、答え合わせでは選んだ理由と落とし穴を説明する。木の札のような部品と青い方眼紙の画面。システム設計、アーキテクチャ、クラウド資格の練習。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<style>
+/* 青い方眼の図面に、木の札を置いていく。暗い画面では、図面が夜の色になる。 */
+:root{color-scheme:light dark;
+--wall:light-dark(#faf6ee,#211a15);--ink:light-dark(#3b2f26,#f3e9dc);--sub:light-dark(#6c5e53,#c2b2a0);--line:light-dark(#e0d4c1,#4a3c30);--soft:light-dark(#f0e7d8,#3a2f26);--card:light-dark(#fffefb,#2d241d);
+--blue:light-dark(#3a5872,#263b4d);--grid:#ffffff17;--chalk:#e9f0f5;
+--wood:light-dark(#e6c79c,#8a6644);--woodline:light-dark(#c39a67,#6b4d33);--woodink:light-dark(#33220f,#fffaf2);
+--leaf:light-dark(#4d6a3b,#a9c48d);--on:light-dark(#fffefb,#211a15);--denim:light-dark(#40566a,#a6bfd4);--bad:light-dark(#9c3d22,#f0a088);
+--round:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Kosugi Maru","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.7 -apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.primary,.node{font-family:var(--round)}
+p{margin:0}a{color:inherit}
+.in{max-width:1080px;margin-inline:auto;padding-inline:16px}
+:focus-visible{outline:3px solid var(--denim);outline-offset:2px}
+h2:focus{outline:0}
+button,a.primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 20px;border:0;border-radius:22px;background:var(--soft);color:var(--ink);font-size:16px;text-decoration:none;cursor:pointer}
+button.primary,a.primary{background:var(--leaf);color:var(--on);font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-block:20px 12px}
+h1{margin:0;font-size:clamp(26px,7vw,38px);line-height:1.2}h1 a{text-decoration:none}
+.cloud{display:flex;padding:3px;border-radius:25px;background:var(--soft)}
+.cloud button{padding-inline:18px;background:none;color:var(--sub);font-weight:700}
+.cloud [aria-pressed=true]{background:light-dark(#fffefb,#5c4a3a);color:var(--ink);box-shadow:0 1px 4px #0003}
+
+#puzzles{display:grid;gap:14px;margin-top:18px}
+.puzzle{display:grid;grid-template-columns:132px 1fr;border-radius:12px;overflow:hidden;background:var(--card);text-decoration:none;box-shadow:0 0 0 1px var(--line)}
+.puzzle .mini{display:grid;place-items:center;padding:8px;background:linear-gradient(var(--grid) 1px,#0000 1px) 0 0/14px 14px,linear-gradient(90deg,var(--grid) 1px,#0000 1px) 0 0/14px 14px,var(--blue)}
+.puzzle svg{width:100%;height:auto}
+.puzzle div+div{padding:14px 16px}
+.puzzle h3{margin:0 0 4px;font-size:18px;line-height:1.4}
+.puzzle p{font-size:14px;color:var(--sub)}
+.puzzle .done{color:var(--leaf);font-weight:700}
+@media(hover:hover){.puzzle:hover{box-shadow:0 0 0 2px var(--denim)}}
+.line{fill:none;stroke:var(--chalk);stroke-width:2}.head{fill:var(--chalk)}
+.blank{fill:#0000;stroke:var(--chalk);stroke-width:1.5;stroke-dasharray:4 3}.fixed{fill:var(--chalk)}
+
+.back{display:inline-block;padding-block:8px;font-size:15px}
+h2{margin:4px 0 6px;font-size:clamp(21px,5.6vw,28px);line-height:1.4}
+#story{max-width:44em}
+.work{display:grid;gap:18px;margin-top:18px;align-items:start}
+.paper{margin-inline:-16px;padding:10px 12px;background:linear-gradient(var(--grid) 1px,#0000 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,#0000 1px) 0 0/24px 24px,var(--blue)}
+#board{position:relative;max-width:460px;margin:auto}
+#board svg{position:absolute;inset:0}
+.node{position:absolute;width:var(--w);height:58px;min-height:0;padding:4px 8px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;font-size:14px;font-weight:700;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+.node.fixed{background:var(--chalk);color:#26323c}
+.node.slot{background:var(--blue);color:var(--chalk);border:2px dashed var(--chalk)}
+.node.slot[aria-pressed=true]{border-style:solid;box-shadow:0 0 0 4px #ffd98a}
+.node.filled{border:0;background:var(--wood);color:var(--woodink);box-shadow:0 3px 0 var(--woodline),0 5px 10px #0005}
+.node.filled[aria-pressed=true]{box-shadow:0 0 0 4px #ffd98a}
+.node.ok::after,.node.ng::after{position:absolute;top:-11px;right:-6px;padding:1px 9px;border-radius:11px;font-size:13px}
+.node.ok::after{content:"正解";background:#dcebcd;color:#2f4a1f}.node.ng::after{content:"ちがう";background:#ffd9cc;color:#7a2a12}
+.node:disabled{opacity:1}
+#guide{font-weight:700;margin-bottom:10px}
+#tray{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#tray button{flex-direction:column;align-items:flex-start;min-height:58px;padding:9px 12px;border-radius:8px;background:var(--wood);color:var(--woodink);box-shadow:0 3px 0 var(--woodline);text-align:left;font-size:15px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+#tray button[aria-pressed=true]{opacity:.45}
+#result{display:grid;gap:12px}
+#result h3{margin:0;font-size:20px}
+#result div b{display:block}
+#result .ok b{color:var(--leaf)}#result .ng b{color:var(--bad)}
+#result .pit{padding:12px 16px;border-radius:12px;background:var(--soft)}
+.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+footer{padding-block:32px 48px;color:var(--sub);font-size:14px}
+@media(min-width:760px){
+#puzzles{grid-template-columns:1fr 1fr}
+.puzzle{grid-template-columns:166px 1fr}
+.work{grid-template-columns:1fr 1fr;gap:28px}
+.paper{margin:0;border-radius:12px;padding:18px}
+}
+</style>
+</head>
+<body>
+<header class="in">
+  <h1><a href="#list">構成図パズル</a></h1>
+  <div class="cloud" role="group" aria-label="クラウドの種類"><button type="button" data-cloud="aws">AWS</button><button type="button" data-cloud="azure">Azure</button></div>
+</header>
+<main class="in">
+  <section id="list">
+    <p>お題に合う部品を選んで、図の空欄をうめましょう。<span id="score"></span></p>
+    <div id="puzzles"></div>
+  </section>
+  <section id="play" hidden>
+    <a class="back" href="#list">お題の一覧</a>
+    <h2 id="title" tabindex="-1"></h2>
+    <p id="story"></p>
+    <div class="work">
+      <div class="paper"><div id="board"></div></div>
+      <div class="side">
+        <p id="guide" role="status"></p>
+        <div id="tray"></div>
+        <div id="result" hidden></div>
+        <div class="buttons"><button id="check" class="primary" type="button">答え合わせ</button><button id="retry" class="primary" type="button" hidden>まちがえた所だけやり直す</button><a id="next" class="primary" hidden>次のお題へ</a><button id="clear" type="button">最初から</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="in"><p>正解は「このお題なら、まず選びたい形」の1つです。実際の設計では、費用や社内のルールによって別の形も選ばれます。</p></footer>
+<script type="module">
+// 部品。does は「何をするものか」。まちがえたときの説明にも使う。
+const PARTS = {
+  cdn: { aws: 'Amazon CloudFront', azure: 'Azure Front Door', does: '世界中の拠点から、近くの利用者に配る' },
+  object: { aws: 'Amazon S3', azure: 'Azure Blob Storage', does: 'ファイルを、容量を気にせずまるごと保存する' },
+  vm: { aws: 'Amazon EC2', azure: 'Azure Virtual Machines', does: '仮想サーバーを1台ずつ自分で管理して使う' },
+  scale: { aws: 'EC2 Auto Scaling', azure: 'VM Scale Sets', does: '混み具合に合わせて、サーバーの台数を増減する' },
+  l7: { aws: 'Application Load Balancer', azure: 'Application Gateway', does: 'アクセスを複数のサーバーに振り分ける' },
+  rdb: { aws: 'Amazon RDS', azure: 'Azure SQL Database', does: '表の形のデータを、正確に記録する' },
+  nosql: { aws: 'Amazon DynamoDB', azure: 'Azure Cosmos DB', does: '形の決まらないデータを、大量に速く読み書きする' },
+  cache: { aws: 'Amazon ElastiCache', azure: 'Azure Managed Redis', does: 'よく使うデータをメモリに置いて、速く返す' },
+  functions: { aws: 'AWS Lambda', azure: 'Azure Functions', does: '出来事をきっかけに、短い処理を動かす' },
+  queue: { aws: 'Amazon SQS', azure: 'Azure Queue Storage', does: '依頼を列に並べ、順に取り出せるようにする' },
+  pubsub: { aws: 'Amazon SNS', azure: 'Service Bus トピック', does: '1つの知らせを、複数の相手に同時に配る' },
+  api: { aws: 'Amazon API Gateway', azure: 'API Management', does: 'APIの入り口をまとめ、認証や回数制限をかける' },
+  vpn: { aws: 'Site-to-Site VPN', azure: 'VPN Gateway', does: '会社とクラウドを、インターネット上の暗号化した道で結ぶ' },
+  dedicated: { aws: 'AWS Direct Connect', azure: 'Azure ExpressRoute', does: '会社とクラウドを、専用線で結ぶ' },
+  bastion: { aws: 'Session Manager', azure: 'Azure Bastion', does: '公開IPなしで、サーバーに安全にログインする' },
+  customer: { aws: 'Amazon Cognito', azure: 'Entra External ID', does: 'アプリの利用者が、登録やログインをする' },
+  sso: { aws: 'IAM Identity Center', azure: 'Microsoft Entra ID', does: '社員が、1つのIDでログインする' },
+  secrets: { aws: 'AWS Secrets Manager', azure: 'Azure Key Vault', does: 'パスワードなどの秘密情報を、安全に預かる' },
+  stream: { aws: 'Kinesis Data Streams', azure: 'Azure Event Hubs', does: '流れ続ける大量のデータを受け止める' },
+  warehouse: { aws: 'Amazon Redshift', azure: 'Fabric Data Warehouse', does: '大量のデータをためて、SQLで集計する' },
+  bi: { aws: 'AWS Quick Sight', azure: 'Power BI', does: 'データをグラフにして、みんなで見る' },
+};
+
+// お題。nodes の at は [列, 行]。label だけのものは最初から置いてある。answer があるものが空欄で、
+// need は空欄のヒント、why は正解の理由、wrong は「まちがえやすい部品」ごとの理由。
+// cols と rows は図の大きさ。id は記録と結びつくので、あとから変えない。
+const PUZZLES = [
+  {
+    id: 'gallery', title: '写真を見せるだけのサイト', level: 1, cols: 1, rows: 3, extra: ['vm', 'rdb', 'queue'],
+    story: '旅行の写真とHTMLだけのサイトを公開します。海外の友人にも、すぐに表示されるようにしたいです。サーバーの管理はしたくありません。',
+    nodes: {
+      user: { at: [0, 0], label: '見る人' },
+      a: { at: [0, 1], answer: 'cdn', need: '近くから配る', why: '写真の控えを世界中の拠点に置くので、遠くの人にも速く届きます。', wrong: { vm: 'サーバーを1か所に置くと、遠い国からは遅くなります。管理の手間も増えます。' } },
+      b: { at: [0, 2], answer: 'object', need: 'ファイルの置き場', why: '置くだけで、台数や空き容量を気にせず保存できます。HTMLも写真も同じ場所に入ります。', wrong: { rdb: 'データベースは、表の形のデータ向け。写真を入れると高くて重くなります。' } },
+    },
+    edges: [['user', 'a'], ['a', 'b']],
+    pitfall: '置き場を直接公開せず、配信の窓口だけから読めるようにしておくと安全です。',
+  },
+  {
+    id: 'thumbnail', title: '写真を自動で小さくする', level: 1, cols: 1, rows: 4, extra: ['vm', 'cdn', 'vpn'],
+    story: '写真が投稿されたら、小さい画像を自動で作り、撮影日などの情報を記録します。投稿は1日に数回なので、待っている間のお金はかけたくありません。',
+    nodes: {
+      user: { at: [0, 0], label: '投稿する人' },
+      a: { at: [0, 1], answer: 'object', need: '写真の置き場', why: '写真が置かれたことを「出来事」として、次の処理に知らせられます。' },
+      b: { at: [0, 2], answer: 'functions', need: '置かれたら動く処理', why: '写真が届いたときだけ動き、動いた分だけの支払いで済みます。', wrong: { vm: '仮想サーバーは、投稿がない時間も動いていて、その間もお金がかかります。' } },
+      c: { at: [0, 3], answer: 'nosql', need: '写真の情報の記録', why: '写真ごとに項目がちがっても、そのまま記録できます。' },
+    },
+    edges: [['user', 'a'], ['a', 'b'], ['b', 'c']],
+    pitfall: '小さい画像を元の写真と同じ場所に置くと、それがまた処理を呼び、終わらなくなることがあります。置き場を分けましょう。',
+  },
+  {
+    id: 'rush', title: '急に人が増えるお店のサイト', level: 2, cols: 2, rows: 4, extra: ['vm', 'object', 'bastion'],
+    story: 'セールの日だけ、アクセスが10倍になる通販サイトです。注文と在庫は正確に記録します。商品ページは何度も見られるので、データベースの負担を減らしたいです。',
+    nodes: {
+      user: { at: [0.5, 0], label: '買う人' },
+      a: { at: [0.5, 1], answer: 'l7', need: '入り口で振り分け', why: '台数が変わっても、利用者は同じ入り口を使えます。調子の悪いサーバーには送りません。' },
+      b: { at: [0.5, 2], answer: 'scale', need: '増減するサーバー', why: '混んだら増え、空いたら減るので、ふだんの費用を抑えられます。', wrong: { vm: '1台ずつの管理では、セールのたびに手で増やすことになります。' } },
+      c: { at: [0, 3], answer: 'cache', need: 'よく見る商品', why: '同じ商品の情報をメモリから返し、データベースへの問い合わせを減らします。', wrong: { rdb: '注文の記録には向きますが、同じ読み取りが集中すると負担が大きくなります。' } },
+      d: { at: [1, 3], answer: 'rdb', need: '注文と在庫', why: '「在庫を減らす」と「注文を記録する」を、まとめて正確に行えます。', wrong: { cache: 'メモリの中身は消えることがあります。注文の記録には使えません。', object: 'ファイルの置き場では、同時に来た注文の在庫を正確に減らせません。' } },
+    },
+    edges: [['user', 'a'], ['a', 'b'], ['b', 'c'], ['b', 'd']],
+    pitfall: 'ログインの状態をサーバーの中に置くと、台数が減ったときに消えます。サーバーの外に置きましょう。',
+  },
+  {
+    id: 'order', title: '注文を取りこぼさない', level: 2, cols: 1, rows: 5, extra: ['cache', 'cdn', 'vm'],
+    story: 'スマホアプリから注文を受けます。注文が一気に来ても、後ろの処理が追いつかないだけで失うことがないようにします。使いすぎの利用者には回数制限をかけます。',
+    nodes: {
+      user: { at: [0, 0], label: 'スマホアプリ' },
+      a: { at: [0, 1], answer: 'api', need: 'APIの入り口', why: '認証や回数制限を入り口で済ませるので、後ろの処理は注文だけに集中できます。', wrong: { cdn: '配信の窓口は、画像などを速く配るのが役目。利用者ごとの回数制限には向きません。' } },
+      b: { at: [0, 2], answer: 'queue', need: '注文をためる列', why: '受け取った注文をいったんためるので、処理が遅れても失いません。', wrong: { cache: 'メモリの中身は消えることがあります。大事な注文を待たせる場所には向きません。' } },
+      c: { at: [0, 3], answer: 'functions', need: '列から取り出す処理', why: '注文がたまると自動で同時に動く数が増え、なくなれば止まります。', wrong: { vm: '動かせますが、注文がない時間も費用がかかり、台数の調整も自分の仕事になります。' } },
+      d: { at: [0, 4], answer: 'nosql', need: '注文の記録', why: '一気に書き込まれても、速さが落ちにくい保存先です。' },
+    },
+    edges: [['user', 'a'], ['a', 'b'], ['b', 'c'], ['c', 'd']],
+    pitfall: '同じ注文が2回届くことがあります。注文番号を見て、2回目は何もしないように作ります。',
+  },
+  {
+    id: 'notify', title: '1つの注文を、みんなに知らせる', level: 2, cols: 2, rows: 4, extra: ['vm', 'cdn', 'rdb'],
+    story: '注文が決まったら、発送の係と、お礼のメールの係に同時に知らせます。発送の処理は時間がかかるので、混んだら順番待ちにします。係は、これから増えるかもしれません。',
+    nodes: {
+      app: { at: [0.5, 0], label: '注文アプリ' },
+      a: { at: [0.5, 1], answer: 'pubsub', need: '同時に配る', why: '注文アプリは1回知らせるだけ。係が増えても、注文アプリは直さずに済みます。', wrong: { queue: '列に入れた依頼は、だれか1人が取り出すと終わり。2つの係の両方には届きません。' } },
+      b: { at: [0, 2], answer: 'queue', need: '発送の順番待ち', why: '発送の処理が混んでも、知らせを失わずにためておけます。', wrong: { functions: '届いたらすぐ動くので、時間のかかる処理が集まると追いつけません。先に列でためます。' } },
+      c: { at: [1, 2], answer: 'functions', need: 'お礼メールを作る', why: '知らせが届いたときだけ動く、短い処理にぴったりです。', wrong: { queue: '列はためるだけで、メールは作れません。', vm: 'メール1通のために、サーバーを動かし続けることになります。' } },
+      ship: { at: [0, 3], label: '発送の処理' },
+      mail: { at: [1, 3], label: 'お客さん' },
+    },
+    edges: [['app', 'a'], ['a', 'b'], ['a', 'c'], ['b', 'ship'], ['c', 'mail']],
+    pitfall: 'メールの係が失敗しても、発送の係は止まりません。係ごとに失敗したときのやり直しを決めておきます。',
+  },
+  {
+    id: 'office', title: '会社から社内システムにつなぐ', level: 3, cols: 2, rows: 3, extra: ['dedicated', 'cdn', 'functions'],
+    story: '社内システムをクラウドに移しました。会社からは、来週には使い始めたいので、工事を待てません。管理者は、サーバーに公開IPを付けずにログインします。古いソフトなので、OSから自分で管理します。',
+    nodes: {
+      office: { at: [0, 0], label: '会社' },
+      admin: { at: [1, 0], label: '管理者' },
+      a: { at: [0, 1], answer: 'vpn', need: '会社との道', why: '今あるインターネットを使い、暗号化した道を作れます。工事を待たずに始められます。', wrong: { dedicated: '専用線は安定していますが、引く工事に時間がかかり、来週には間に合いません。' } },
+      b: { at: [1, 1], answer: 'bastion', need: '管理者の入り口', why: 'サーバーをインターネットに見せずに、決まった人だけがログインできます。', wrong: { vpn: '会社のネットワークごとつなぐ道です。管理者のログインの入り口は別に用意します。' } },
+      c: { at: [0.5, 2], answer: 'vm', need: '社内システム', why: 'OSから自由にできるので、古いソフトもそのまま動かせます。', wrong: { functions: '短い処理を動かす場所なので、古いソフトを入れて動かし続けることはできません。' } },
+    },
+    edges: [['office', 'a'], ['admin', 'b'], ['a', 'c'], ['b', 'c']],
+    pitfall: '会社とクラウドでIPアドレスの範囲が重なっていると、つながりません。先に確かめておきます。',
+  },
+  {
+    id: 'login', title: 'ログインできるアプリ', level: 3, cols: 2, rows: 4, extra: ['sso', 'object', 'cdn'],
+    story: '一般のお客さんが登録して使うアプリです。処理の中で外部サービスのパスワードを使いますが、プログラムには書きません。',
+    nodes: {
+      app: { at: [0.5, 0], label: 'スマホアプリ' },
+      a: { at: [0, 1], answer: 'customer', need: '登録とログイン', why: 'お客さん用の登録、ログイン、パスワードの再設定を、自分で作らずに用意できます。', wrong: { sso: '社員のID用です。一般のお客さんの登録には、専用のものを使います。' } },
+      b: { at: [1, 1], answer: 'api', need: 'APIの入り口', why: 'ログイン済みかどうかを入り口で確かめ、通ってよい人だけを後ろへ送ります。' },
+      c: { at: [1, 2], answer: 'functions', need: 'アプリの処理', why: '呼ばれたときだけ動きます。お客さんが少ないうちは、費用も小さく済みます。' },
+      d: { at: [1, 3], answer: 'secrets', need: 'パスワードの保管', why: 'プログラムの外で預かるので、コードを見られてももれません。取り出せる相手も絞れます。', wrong: { object: 'ファイルに書いて置くと、設定を1つ間違えただけで、だれでも読めてしまうことがあります。' } },
+    },
+    edges: [['app', 'a'], ['app', 'b'], ['b', 'c'], ['c', 'd']],
+    pitfall: '預けたパスワードも、定期的に変えられるようにしておきます。処理を動かす役割には、必要な権限だけを付けます。',
+  },
+  {
+    id: 'sensor', title: '工場のセンサーを見える化', level: 3, cols: 1, rows: 5, extra: ['queue', 'cache', 'bastion'],
+    story: '工場の千台のセンサーから、毎秒データが届きます。同じデータを、異常の検知と集計の両方で読みます。1年分をためて集計し、グラフで見ます。',
+    nodes: {
+      sensor: { at: [0, 0], label: '千台のセンサー' },
+      a: { at: [0, 1], answer: 'stream', need: '流れ続けるデータ', why: '毎秒届くデータを受け止め、同じデータを複数の処理が別々に読めます。', wrong: { queue: '列から取り出して処理したデータは消えます。同じデータを2つの処理で読むのには向きません。' } },
+      load: { at: [0, 2], label: '取り込みの処理' },
+      b: { at: [0, 3], answer: 'warehouse', need: '1年分をためて集計', why: '何億行もの集計を、SQLで短い時間に行えます。', wrong: { cache: 'メモリは高く、1年分をためる場所には向きません。' } },
+      c: { at: [0, 4], answer: 'bi', need: 'グラフで見る', why: '集計の結果をグラフにして、現場の人とも共有できます。' },
+    },
+    edges: [['sensor', 'a'], ['a', 'load'], ['load', 'b'], ['b', 'c']],
+    pitfall: '生のデータは、安いファイルの置き場にも残しておくと、あとで集計をやり直せます。',
+  },
+];
+
+const slotsOf = (p) => Object.entries(p.nodes).filter(([, n]) => n.answer).map(([id]) => id);
+
+/** 選べる部品。正解とまぎらわしい部品を、名前の順に並べる(位置から答えがわからないように) */
+const trayOf = (p, cloud) => [...new Set([...slotsOf(p).map((s) => p.nodes[s].answer), ...p.extra])]
+  .sort((a, b) => PARTS[a][cloud].localeCompare(PARTS[b][cloud], 'en'));
+
+/** 答え合わせ。空欄ごとに、合っているかと説明を返す */
+function check(p, placed) {
+  return slotsOf(p).map((slot) => {
+    const n = p.nodes[slot], part = placed[slot], ok = part === n.answer;
+    const why = ok ? n.why : n.wrong?.[part] ?? (PARTS[part] ? `これは「${PARTS[part].does}」ための部品です。ここには「${n.need}」のための部品が入ります。` : 'まだ部品が入っていません。');
+    return { slot, part, ok, why };
+  });
+}
+
+// 図を描く。置き場所は puzzles.js の列と行から計算する。
+const NS = 'http://www.w3.org/2000/svg';
+const svg = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+
+/** 線と矢印。w,h は図の大きさ、box は部品の高さ */
+function drawLines(p, w, h, box, arrow = 7) {
+  const s = svg('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, 'aria-hidden': 'true' });
+  const x = (c) => ((c + 0.5) / p.cols) * w, y = (r) => ((r + 0.5) / p.rows) * h;
+  for (const [a, b] of p.edges) {
+    const [ac, ar] = p.nodes[a].at, [bc, br] = p.nodes[b].at;
+    const x1 = x(ac), y1 = y(ar) + box / 2, x2 = x(bc), y2 = y(br) - box / 2, mid = (y1 + y2) / 2;
+    s.append(svg('path', { d: `M${x1} ${y1}C${x1} ${mid} ${x2} ${mid} ${x2} ${y2 - arrow}`, class: 'line' }));
+    s.append(svg('path', { d: `M${x2 - arrow * 0.8} ${y2 - arrow - 1}h${arrow * 1.6}L${x2} ${y2 - 1}z`, class: 'head' }));
+  }
+  return s;
+}
+
+/** お題の一覧に出す、小さな図 */
+function drawMini(p) {
+  const w = 150, h = 130, bw = p.cols > 1 ? 52 : 64, bh = Math.min(20, h / p.rows - 12);
+  const s = drawLines(p, w, h, bh, 4);
+  for (const n of Object.values(p.nodes)) {
+    s.append(svg('rect', { x: ((n.at[0] + 0.5) / p.cols) * w - bw / 2, y: ((n.at[1] + 0.5) / p.rows) * h - bh / 2, width: bw, height: bh, rx: 4, class: n.answer ? 'blank' : 'fixed' }));
+  }
+  return s;
+}
+
+// 解いた記録の保存。Claudeのページでは本人だけが読める場所に置き、まだ送れていない分は端末に残しておく。
+function createStore({ storage, name, valid, onChange = () => {} }) {
+  const KEY = `${name}.unsent`;
+  let sent = {}, unsent = {}, db = null, line = Promise.resolve();
+  try {
+    for (const n of Object.values(JSON.parse(storage.getItem(KEY)) ?? {})) if (valid(n)) unsent[n.id] = n;
+  } catch { /* 保存がない、または使えない */ }
+  const keep = () => { try { storage.setItem(KEY, JSON.stringify(unsent)); } catch { /* 使えない端末では、開いている間だけ残る */ } };
+
+  // 書き込みは1つずつ。失敗した分は端末に残り、次の機会に送る
+  const flush = () => (line = line.then(async () => {
+    for (const n of Object.values(unsent)) {
+      if (!db) return;
+      try { await db.doc(`clears/${n.id}`).set(n); } catch (e) { console.warn('きろくを送れませんでした', e?.code ?? e); return; }
+      sent = { ...sent, [n.id]: n };
+      if (unsent[n.id] === n) { delete unsent[n.id]; keep(); }
+    }
+  }));
+
+  return {
+    get list() { return Object.values({ ...sent, ...unsent }).sort((a, b) => b.at - a.at); },
+    get(id) { return unsent[id] ?? sent[id]; },
+    put(note) { unsent[note.id] = note; keep(); return flush(); },
+    remove(id) {
+      const before = sent;
+      delete unsent[id]; keep();
+      const { [id]: gone, ...rest } = sent;
+      sent = rest;
+      return (line = line.then(async () => {
+        if (!db) return true;
+        try { await db.doc(`clears/${id}`).delete(); return true; } catch (e) { console.warn('消せませんでした', e?.code ?? e); if (gone) sent = { ...sent, [id]: before[id] }; onChange(); return false; }
+      }));
+    },
+    connect(d) {
+      db = d;
+      db.collection('clears').onSnapshot((snap) => {
+        sent = Object.fromEntries(snap.docs.map((s) => s.data()).filter(valid).map((n) => [n.id, n]));
+        onChange();
+      }, (e) => { db = null; console.warn('きろくを読めませんでした', e?.code ?? e); });
+      return flush();
+    },
+  };
+}
+
+
+
+
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+let storage = null;
+try { storage = localStorage; } catch { /* 使えない端末 */ }
+const valid = (r) => !!r && PUZZLES.some((p) => p.id === r.id) && Number.isFinite(r.at) && Number.isInteger(r.tries);
+const store = createStore({ storage, name: 'diagram-puzzle', valid, onChange: () => { if (!$('list').hidden) drawList(); } });
+
+let cloud = 'aws';
+try { if (storage.getItem('diagram-puzzle.cloud') === 'azure') cloud = 'azure'; } catch { /* 使えない端末 */ }
+let puzzle = null, placed = {}, active = null, results = null, tries = 0;
+const name = (id) => PARTS[id][cloud];
+const solved = () => results?.every((r) => r.ok);
+
+/* ---- お題の一覧 ---- */
+function drawList() {
+  const done = PUZZLES.filter((p) => store.get(p.id)).length;
+  $('score').textContent = done ? `${PUZZLES.length}問のうち${done}問できました。` : '';
+  $('puzzles').replaceChildren(...PUZZLES.map((p) => {
+    const r = store.get(p.id);
+    return el('a', { className: 'puzzle', href: `#${p.id}` },
+      el('div', { className: 'mini' }, drawMini(p)),
+      el('div', {}, el('h3', { textContent: p.title }), el('p', { textContent: `${['', 'やさしい', 'ふつう', 'むずかしい'][p.level]}、空欄${slotsOf(p).length}つ` }),
+        ...(r ? [el('p', { className: 'done', textContent: r.tries === 1 ? '1回で正解' : 'できました' })] : [])));
+  }));
+}
+
+/* ---- パズル ---- */
+const ROW = 104, BOX = 58;
+function drawBoard() {
+  const board = $('board'), w = board.clientWidth, h = puzzle.rows * ROW;
+  if (!w) return;
+  const focus = document.activeElement?.dataset?.slot;
+  board.style.height = `${h}px`;
+  board.style.setProperty('--w', `${Math.min(190, w / puzzle.cols - 10)}px`);
+  board.replaceChildren(drawLines(puzzle, w, h, BOX), ...Object.entries(puzzle.nodes).map(([id, n]) => {
+    const part = placed[id], r = results?.find((x) => x.slot === id);
+    const e = n.answer
+      ? el('button', { type: 'button', className: `node slot${part ? ' filled' : ''}${r ? (r.ok ? ' ok' : ' ng') : ''}`, textContent: part ? name(part) : n.need, disabled: !!results, onclick: () => { active = id; draw(); } })
+      : el('div', { className: 'node fixed', textContent: n.label });
+    if (n.answer) {
+      e.dataset.slot = id;
+      e.setAttribute('aria-pressed', String(!results && active === id));
+      e.setAttribute('aria-label', `空欄「${n.need}」${part ? `:${name(part)}` : ''}${r ? (r.ok ? '、正解' : '、ちがう') : ''}`);
+    }
+    e.style.left = `${((n.at[0] + 0.5) / puzzle.cols) * 100}%`;
+    e.style.top = `${((n.at[1] + 0.5) / puzzle.rows) * 100}%`;
+    return e;
+  }));
+  if (focus) board.querySelector(`[data-slot="${focus}"]`)?.focus({ preventScroll: true });
+}
+
+function place(part) {
+  const from = slotsOf(puzzle).find((s) => placed[s] === part);
+  if (from) delete placed[from];
+  if (from !== active) placed[active] = part; // 同じ札をもう一度押すと、外れる
+  const empty = slotsOf(puzzle).find((s) => !placed[s]);
+  if (empty) active = empty;
+  draw();
+  document.querySelector(`#tray [data-part="${part}"]`)?.focus({ preventScroll: true });
+}
+
+function draw() {
+  const slots = slotsOf(puzzle), full = slots.every((s) => placed[s]);
+  drawBoard();
+  $('guide').hidden = !!results;
+  $('guide').textContent = full ? '全部うまりました。答え合わせをしましょう。' : `「${puzzle.nodes[active].need}」に入る部品は?`;
+  $('tray').hidden = !!results;
+  $('tray').replaceChildren(...trayOf(puzzle, cloud).map((id) => {
+    const b = el('button', { type: 'button', textContent: name(id), onclick: () => place(id) });
+    b.dataset.part = id;
+    b.setAttribute('aria-pressed', String(Object.values(placed).includes(id)));
+    return b;
+  }));
+  $('check').hidden = !!results;
+  $('check').disabled = !full;
+  $('retry').hidden = !results || solved();
+  $('clear').hidden = !Object.keys(placed).length;
+  $('result').hidden = !results;
+  $('next').hidden = !solved();
+  if (!results) return;
+  const next = PUZZLES[PUZZLES.indexOf(puzzle) + 1];
+  $('next').href = next ? `#${next.id}` : '#list';
+  $('next').textContent = next ? '次のお題へ' : 'お題の一覧へ';
+  $('result').replaceChildren(
+    el('h3', { tabIndex: -1, textContent: solved() ? '完成です' : `${slots.length}つのうち${results.filter((r) => r.ok).length}つ正解` }),
+    ...results.map((r) => el('div', { className: r.ok ? 'ok' : 'ng' }, el('b', { textContent: `${puzzle.nodes[r.slot].need}:${name(r.part)}` }), r.why)),
+    ...(solved() ? [el('div', { className: 'pit' }, el('b', { textContent: '落とし穴' }), puzzle.pitfall)] : []));
+}
+
+function start(p) {
+  puzzle = p; placed = {}; results = null; tries = 0; active = slotsOf(p)[0];
+  $('title').textContent = p.title;
+  $('story').textContent = p.story;
+  draw();
+}
+
+$('check').onclick = () => {
+  results = check(puzzle, placed); tries++;
+  if (solved() && !store.get(puzzle.id)) store.put({ id: puzzle.id, at: Date.now(), tries });
+  draw();
+  $('result').querySelector('h3').focus({ preventScroll: true });
+  $('result').scrollIntoView({ block: 'nearest' });
+};
+$('retry').onclick = () => {
+  for (const r of results) if (!r.ok) delete placed[r.slot];
+  results = null; active = slotsOf(puzzle).find((s) => !placed[s]);
+  draw(); $('title').scrollIntoView({ block: 'start' });
+};
+$('clear').onclick = () => { const t = tries; start(puzzle); tries = t; };
+
+/* ---- つなぎ込み ---- */
+function drawCloud() { for (const b of document.querySelectorAll('[data-cloud]')) b.setAttribute('aria-pressed', String(b.dataset.cloud === cloud)); }
+for (const b of document.querySelectorAll('[data-cloud]')) b.onclick = () => {
+  cloud = b.dataset.cloud;
+  try { storage.setItem('diagram-puzzle.cloud', cloud); } catch { /* 使えない端末 */ }
+  drawCloud(); if (puzzle) draw();
+};
+function route() {
+  const p = PUZZLES.find((x) => `#${x.id}` === location.hash);
+  $('list').hidden = !!p; $('play').hidden = !p;
+  if (p) { start(p); $('title').focus({ preventScroll: true }); } else { puzzle = null; drawList(); }
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+let width = 0;
+const watch = new ResizeObserver(() => { const w = $('board').clientWidth; if (puzzle && w !== width) { width = w; drawBoard(); } });
+watch.observe($('board'));
+drawCloud(); route();
+Promise.resolve(globalThis.claude?.use?.('db')).then((db) => { if (db) store.connect(db); }, () => {});
+</script>
+</body>
+</html>
