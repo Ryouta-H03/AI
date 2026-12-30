@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>AIと考えくらべ</title>
+<meta name="claude:search" content="問いに自分の答えを書き終えるまで、AIの答えが見えないノート。書いたあとに、木の机の上で2枚の紙を並べて見くらべ、共通する考え、自分だけの視点、見落としていた視点を確かめる。問いは毎日変わり、自分でも書ける。考える練習、ジャーナリング、思考ノート。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<style>
+/* 木の机に、紙を2枚並べる。暗い画面では、机の灯りだけの夜になる。 */
+:root{color-scheme:light dark;
+--wall:light-dark(#faf6ee,#211a15);--ink:light-dark(#3b2f26,#f3e9dc);--sub:light-dark(#6c5e53,#c2b2a0);--line:light-dark(#e0d4c1,#4a3c30);--soft:light-dark(#f0e7d8,#3a2f26);
+--desk:light-dark(#cfa474,#4a3322);--grain:light-dark(#c39561,#412c1c);--paper:light-dark(#fffefb,#33291f);--rule:light-dark(#e8dece,#46392c);
+--denim:light-dark(#40566a,#a6bfd4);--back:light-dark(#40566a,#33475a);--leaf:light-dark(#4d6a3b,#a9c48d);--on:light-dark(#fffefb,#211a15);--mark:light-dark(#b98f5c,#d9a869);
+--round:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Kosugi Maru","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.7 -apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
+h1,h2,h3,button,nav,b,#question{font-family:var(--round)}
+p{margin:0}a{color:inherit}
+.in{max-width:1040px;margin-inline:auto;padding-inline:16px}
+:focus-visible{outline:3px solid var(--denim);outline-offset:2px}
+button{min-height:44px;padding:8px 20px;border:0;border-radius:22px;background:var(--soft);color:var(--ink);font-size:16px;cursor:pointer}
+.primary{background:var(--leaf);color:var(--on);font-weight:700}
+button:disabled{opacity:.55;cursor:default}
+textarea{display:block;width:100%;border:0;background:none;color:inherit;font:inherit;resize:none;field-sizing:content}
+::placeholder{color:var(--sub);opacity:1}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;padding-block:20px 8px}
+h1{margin:0;font-size:clamp(26px,6.6vw,38px);line-height:1.2}
+nav{display:flex;margin-inline:-14px}
+nav a{padding:10px 14px;text-decoration:none;font-weight:700;color:var(--sub)}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -4px 0 -1px var(--mark)}
+.ask{padding-block:12px 20px}
+.ask label{font-size:14px;color:var(--sub)}
+#question{padding:4px 0 6px;font-size:clamp(20px,5.2vw,28px);font-weight:700;line-height:1.5;border-bottom:2px dashed var(--line);border-radius:0}
+.ask button{margin-top:12px;font-size:15px}
+.desk{background:repeating-linear-gradient(178deg,var(--desk) 0 34px,var(--grain) 34px 36px);padding-block:26px 20px}
+.sheets{display:grid;gap:18px}
+.sheet{position:relative;background:var(--paper);border-radius:3px;box-shadow:0 2px 3px #3b1f0033,0 10px 24px #3b1f0033}
+.sheet b{display:block;font-size:15px;color:var(--sub)}
+.mine,#opened{padding:14px 18px 18px}
+#mine,#ai{min-height:180px;padding:0;font-size:17px;line-height:32px;background:repeating-linear-gradient(#0000 0 31px,var(--rule) 31px 32px)}
+#ai{white-space:pre-wrap;overflow-wrap:anywhere}
+#mine:focus-visible{outline:0}.mine:focus-within{outline:3px solid var(--denim);outline-offset:2px}
+#closed{display:grid;place-items:center;height:100%;min-height:150px;padding:20px;text-align:center;border-radius:3px;color:#fffefb;background:repeating-linear-gradient(45deg,#fff1 0 2px,#0000 2px 12px),repeating-linear-gradient(-45deg,#fff1 0 2px,#0000 2px 12px),var(--back)}
+@media(prefers-reduced-motion:no-preference){#opened:not([hidden]){animation:turn .45s ease-out}@keyframes turn{from{transform:perspective(900px) rotateY(80deg)}}}
+.act{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:18px}
+.act p{flex:1 1 240px;color:light-dark(#33220f,#f3e9dc);font-size:15px}
+#go{min-height:52px;padding-inline:28px;border-radius:26px;font-size:17px}
+#go:disabled{opacity:1;background:light-dark(#e9dcc8,#5c4a3a);color:light-dark(#5b4a3a,#d8c8b5)}
+#compare{padding-block:26px 8px}
+.points{display:grid;gap:20px}
+.points h3{margin:0 0 4px;font-size:18px}
+.points ul{margin:0;padding-left:1.2em}
+.points li{margin-block:4px}
+#next{display:block;margin-top:28px;font:700 18px/1.6 var(--round)}
+#after{margin-top:8px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.buttons{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:18px}
+#notes{padding-top:8px}
+#empty:not(:empty){padding-block:24px}
+#list details{border-bottom:1px solid var(--line)}
+#list summary{padding:14px 0;cursor:pointer;list-style:none}
+#list summary::-webkit-details-marker{display:none}
+#list time{display:block;font-size:14px;color:var(--sub)}
+#list summary b{font-size:18px;line-height:1.5}
+.two{display:grid;gap:14px;margin-bottom:18px}
+.two div{padding:14px 18px;background:var(--paper);border-radius:3px;box-shadow:0 0 0 1px var(--line)}
+.two b{font-size:14px;color:var(--sub)}
+.two p,.later{white-space:pre-wrap;overflow-wrap:anywhere}
+.later{margin-top:18px}
+#list .del{display:block;margin:14px 0 18px auto;font-size:15px}
+footer{padding-block:28px 48px;color:var(--sub);font-size:14px}
+@media(min-width:760px){
+.sheets,.two{grid-template-columns:1fr 1fr}
+.desk{padding-block:36px 24px}
+#mine,#ai{min-height:256px}
+.points{grid-template-columns:repeat(3,1fr);gap:28px}
+}
+</style>
+</head>
+<body>
+<header class="in">
+  <h1>AIと考えくらべ</h1>
+  <nav aria-label="画面の切り替え"><a href="#think">考える</a><a href="#notes">きろく</a></nav>
+</header>
+<main>
+  <section id="think">
+    <div class="in ask">
+      <label for="question">今日の問い(書きかえてもかまいません)</label>
+      <textarea id="question" rows="2" maxlength="200"></textarea>
+      <button id="other" type="button">別の問いにする</button>
+    </div>
+    <div class="desk">
+      <div class="in sheets">
+        <article class="sheet mine">
+          <label for="mine"><b>あなたの答え</b></label>
+          <textarea id="mine" maxlength="2000" placeholder="思いついた順でかまいません。まずは自分の言葉で。"></textarea>
+        </article>
+        <article class="sheet ai" id="sheet" aria-labelledby="ai-name">
+          <div id="closed"><p>AIの答えは、ふせてあります。<br>先にあなたの考えを書きましょう。</p></div>
+          <div id="opened" hidden><b id="ai-name">AIの答え</b><p id="ai" aria-live="polite"></p></div>
+        </article>
+      </div>
+      <div class="in act">
+        <p id="note" role="status"></p>
+        <button id="stop" type="button" hidden>止める</button>
+        <button id="go" class="primary" type="button"></button>
+      </div>
+    </div>
+    <div class="in" id="compare" hidden>
+      <div id="points"></div>
+      <label for="after" id="next"></label>
+      <textarea id="after" rows="3" maxlength="1000" placeholder="考え直したことがあれば、ひとこと(なくてもかまいません)"></textarea>
+      <div class="buttons"><button id="again" class="primary" type="button">次の問いへ</button><a href="#notes">きろくを見る</a></div>
+    </div>
+  </section>
+  <section id="notes" class="in" hidden>
+    <p id="empty"></p>
+    <div id="list"></div>
+  </section>
+</main>
+<footer class="in"><p>AIの答えは、あなたの答えを見ずに書かれます。1つの意見なので、間違っていることもあります。</p></footer>
+<script type="module">
+// 考える問い。正解が1つに決まらず、自分の経験で答えられるものを置く。
+const QUESTIONS = [
+  'AIに任せたくない仕事は何ですか? それはなぜですか?',
+  '最近うまくいったことは、何がよかったからだと思いますか?',
+  '初めての人に自分の仕事を1分で説明するなら、何と言いますか?',
+  '1日が25時間になったら、増えた1時間を何に使いますか?',
+  '「便利だけれど、なくてもよい」と思う道具は何ですか?',
+  'クラウドを使わない方がよいのは、どんなときですか?',
+  'よい質問と、よくない質問のちがいは何ですか?',
+  '続いている習慣と、続かなかった習慣は、何がちがいましたか?',
+  '障害が起きたとき、最初の5分で何をしますか?',
+  '人に教えるとき、いちばん気をつけることは何ですか?',
+  '10年後にも残っていると思う技術は何ですか?',
+  '最近、考えが変わったことは何ですか? きっかけは?',
+  '会議を1つなくすなら、どれをなくしますか?',
+  'わかりやすいアプリには、どんな共通点がありますか?',
+  '失敗から学ぶために、必要なものは何ですか?',
+  '子どものころの自分に、1つだけ教えるなら何を伝えますか?',
+  '新しい技術を学ぶとき、どこから手をつけますか?',
+  '「安全」と「使いやすさ」がぶつかったら、どう決めますか?',
+  '自分の住む町を良くするために、1つ変えるなら何を変えますか?',
+  '急ぎの仕事と大事な仕事が重なったら、どう選びますか?',
+  'チームで働くとき、決めておくとよい約束は何ですか?',
+  '記録に残しておいてよかったものは何ですか?',
+  '人間とAIが組むと、いちばん力が出るのはどんな場面ですか?',
+  '「もう十分できた」と判断する基準を、どこに置きますか?',
+];
+
+/** その日の問い。日ごとに順番に変わる */
+function questionOf(date = new Date(), step = 0) {
+  const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5;
+  return QUESTIONS[(((day + step) % QUESTIONS.length) + QUESTIONS.length) % QUESTIONS.length];
+}
+
+// AIへの頼み方。AIの答えは、あなたの答えを見せずに書かせる(影響されないように)。見せるのは、くらべるときだけ。
+const MIN = 20; // これより短いと、まだくらべない
+
+const RULE = '日本語で、わかりやすい言葉で書いてください。見出しや箇条書き、太字などの記号は使わないでください。';
+
+const answerPrompt = (question) => `次の問いに、あなた自身の考えを答えてください。立場を1つに決めて、理由と具体例を入れ、200字から300字で書いてください。前置きは不要です。経験したふりはしないでください。${RULE}
+
+問い:
+${question}`;
+
+const comparePrompt = (question, mine, ai) => `ある人が、まず自分で考えて答えを書き、そのあとAIの答えと見くらべます。2つの答えを読んで、考えを深める手伝いをしてください。
+
+次の形のJSONだけを返してください。
+{"both": ["2つに共通する考え"], "mine": ["本人の答えだけにある視点"], "ai": ["AIの答えだけにある視点"], "next": "もう一歩考えるための、本人への短い問い"}
+
+- both、mine、aiは、それぞれ0から3個。1個は50字以内
+- 書いてあることだけを拾う。当てはまるものがなければ空にする
+- どちらが優れているかの採点や、お世辞は書かない
+- ${RULE}
+
+【問い】
+${question}
+
+【本人の答え】
+${mine}
+
+【AIの答え】
+${ai}`;
+
+/** くらべた結果を、画面で使える形にそろえる。形がちがえばnull */
+function readCompare(v) {
+  if (!v || typeof v !== 'object') return null;
+  const list = (x) => (Array.isArray(x) ? x.filter((s) => typeof s === 'string' && s.trim()).slice(0, 3).map((s) => s.trim().slice(0, 200)) : []);
+  const out = { both: list(v.both), mine: list(v.mine), ai: list(v.ai), next: typeof v.next === 'string' ? v.next.trim().slice(0, 200) : '' };
+  return out.both.length || out.mine.length || out.ai.length || out.next ? out : null;
+}
+
+const MESSAGES = {
+  not_granted: 'Claudeを使う許可がないため、AIの答えは出せません。ページを開き直すと、もう一度選べます。',
+  rate_limited: 'Claudeの利用が混み合っているか、上限に達しています。少し待ってから、もう一度押してください。',
+  session_expired: 'Claudeにサインインし直してから、もう一度押してください。',
+  refused: 'この内容には、AIが答えられませんでした。問いか答えを書きかえてみてください。',
+  cancelled: 'AIの答えを止めました。',
+};
+const messageOf = (code) => MESSAGES[code] ?? 'AIの答えを受け取れませんでした。もう一度押してください。';
+
+// きろくの保存。Claudeのページでは本人だけが読める場所に置き、まだ送れていない分は端末に残しておく。
+function createNotes({ storage, name, valid, onChange = () => {} }) {
+  const KEY = `${name}.unsent`;
+  let sent = {}, unsent = {}, db = null, line = Promise.resolve();
+  try {
+    for (const n of Object.values(JSON.parse(storage.getItem(KEY)) ?? {})) if (valid(n)) unsent[n.id] = n;
+  } catch { /* 保存がない、または使えない */ }
+  const keep = () => { try { storage.setItem(KEY, JSON.stringify(unsent)); } catch { /* 使えない端末では、開いている間だけ残る */ } };
+
+  // 書き込みは1つずつ。失敗した分は端末に残り、次の機会に送る
+  const flush = () => (line = line.then(async () => {
+    for (const n of Object.values(unsent)) {
+      if (!db) return;
+      try { await db.doc(`notes/${n.id}`).set(n); } catch (e) { console.warn('きろくを送れませんでした', e?.code ?? e); return; }
+      sent = { ...sent, [n.id]: n };
+      if (unsent[n.id] === n) { delete unsent[n.id]; keep(); }
+    }
+  }));
+
+  return {
+    get list() { return Object.values({ ...sent, ...unsent }).sort((a, b) => b.at - a.at); },
+    get(id) { return unsent[id] ?? sent[id]; },
+    put(note) { unsent[note.id] = note; keep(); return flush(); },
+    remove(id) {
+      const before = sent;
+      delete unsent[id]; keep();
+      const { [id]: gone, ...rest } = sent;
+      sent = rest;
+      return (line = line.then(async () => {
+        if (!db) return true;
+        try { await db.doc(`notes/${id}`).delete(); return true; } catch (e) { console.warn('消せませんでした', e?.code ?? e); if (gone) sent = { ...sent, [id]: before[id] }; onChange(); return false; }
+      }));
+    },
+    connect(d) {
+      db = d;
+      db.collection('notes').onSnapshot((snap) => {
+        sent = Object.fromEntries(snap.docs.map((s) => s.data()).filter(valid).map((n) => [n.id, n]));
+        onChange();
+      }, (e) => { db = null; console.warn('きろくを読めませんでした', e?.code ?? e); });
+      return flush();
+    },
+  };
+}
+const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+
+
+
+
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+let storage = null;
+try { storage = localStorage; } catch { /* 使えない端末 */ }
+const DRAFT = 'think-first.draft';
+const valid = (n) => !!n && typeof n.id === 'string' && Number.isFinite(n.at) && typeof n.question === 'string' && typeof n.mine === 'string';
+const notes = createNotes({ storage, name: 'think-first', valid, onChange: () => { if (!$('notes').hidden) drawNotes(); } });
+
+let sample = null, waiting = true; // waiting: Claudeを使えるか、まだわからない
+let step = 0, state = 'write', note = null, stopper = null; // state: write → asking → answered → done
+
+/* ---- 考える ---- */
+const saveDraft = () => { try { storage.setItem(DRAFT, JSON.stringify({ question: $('question').value, mine: $('mine').value })); } catch { /* 使えない端末 */ } };
+const length = () => $('mine').value.trim().length;
+
+function draw(message = '') {
+  const writing = state === 'write';
+  const ready = length() >= MIN && !!$('question').value.trim();
+  $('question').readOnly = !writing;
+  $('mine').readOnly = !writing;
+  $('other').hidden = !writing;
+  $('closed').hidden = !writing;
+  $('opened').hidden = writing;
+  $('compare').hidden = state !== 'done';
+  $('stop').hidden = state !== 'asking';
+  $('go').hidden = state === 'done' || state === 'asking';
+  $('go').disabled = writing && (!ready || waiting);
+  $('go').textContent = state === 'answered' ? 'もう一度くらべる' : sample || waiting ? 'AIと見くらべる' : 'きろくに残す';
+  $('note').textContent = message || (writing && length() < MIN ? `あと${MIN - length()}文字で、AIの答えを開けます` : '');
+}
+
+function reset(question) {
+  stopper?.abort();
+  state = 'write'; note = null;
+  $('question').value = question;
+  for (const id of ['mine', 'after']) $(id).value = '';
+  $('ai').textContent = '';
+  saveDraft(); draw();
+}
+
+function points(c) {
+  const part = (title, items) => (items.length ? [el('div', {}, el('h3', { textContent: title }), el('ul', {}, ...items.map((t) => el('li', { textContent: t }))))] : []);
+  return el('div', { className: 'points' }, ...part('どちらも考えたこと', c.both), ...part('あなただけの視点', c.mine), ...part('見落としていたかもしれない視点', c.ai));
+}
+
+async function go() {
+  if (state === 'write') {
+    note = { id: newId(), at: Date.now(), question: $('question').value.trim(), mine: $('mine').value.trim() };
+    if (!sample) { // AIを使えない開き方では、自分の答えだけ残す
+      notes.put(note);
+      reset(questionOf(new Date(), ++step));
+      return draw('きろくに残しました。');
+    }
+  }
+  const mine = stopper = new AbortController();
+  const opts = { signal: mine.signal };
+  const current = note;
+  try {
+    if (!current.ai) {
+      state = 'asking';
+      $('ai').textContent = '考えています…';
+      draw('AIは、あなたの答えを見ずに考えています。');
+      const { text } = await sample(answerPrompt(current.question), { ...opts, cache: false, onText: ({ text: t }) => { $('ai').textContent = t; } });
+      current.ai = text;
+      $('ai').textContent = text;
+      notes.put({ ...current });
+      try { storage.removeItem(DRAFT); } catch { /* 使えない端末 */ }
+    }
+    state = 'asking';
+    draw('2つの答えを見くらべています。');
+    const c = readCompare(await sample.json(comparePrompt(current.question, current.mine, current.ai), opts));
+    if (!c) throw { code: 'invalid_json' };
+    current.compare = c;
+    notes.put({ ...current });
+    state = 'done';
+    $('points').replaceChildren(points(c));
+    $('next').textContent = c.next || '見くらべて、考えは変わりましたか?';
+    draw();
+  } catch (e) {
+    if (note !== current) return; // もう次の問いに移っている
+    if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(e?.code)) sample = null;
+    state = current.ai && sample ? 'answered' : 'write';
+    if (e?.code && !e.message) console.warn(e.code);
+    draw(messageOf(e?.code));
+  } finally { if (stopper === mine) stopper = null; }
+}
+
+function saveAfter() {
+  if (!note || state !== 'done') return;
+  const after = $('after').value.trim();
+  if (after === (note.after ?? '')) return;
+  note.after = after;
+  notes.put({ ...note });
+}
+
+/* ---- きろく ---- */
+const day = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
+
+function drawNotes() {
+  const open = new Set([...document.querySelectorAll('#list details[open]')].map((d) => d.dataset.id));
+  const list = notes.list;
+  $('empty').textContent = list.length ? '' : 'まだきろくがありません。最初の問いに答えてみましょう。';
+  $('list').replaceChildren(...list.map((n) => {
+    const c = readCompare(n.compare);
+    const del = el('button', { type: 'button', className: 'del', textContent: '消す' });
+    del.onclick = () => {
+      if (del.dataset.sure) { notes.remove(n.id); drawNotes(); return; }
+      del.dataset.sure = 1; del.textContent = 'もう一度押すと消えます';
+    };
+    const d = el('details', { open: open.has(n.id) },
+      el('summary', {}, el('time', { textContent: day.format(n.at) }), el('b', { textContent: n.question })),
+      el('div', { className: 'two' },
+        el('div', {}, el('b', { textContent: 'あなたの答え' }), el('p', { textContent: n.mine })),
+        ...(typeof n.ai === 'string' ? [el('div', {}, el('b', { textContent: 'AIの答え' }), el('p', { textContent: n.ai }))] : [])),
+      ...(c ? [points(c)] : []),
+      ...(typeof n.after === 'string' && n.after ? [el('p', { className: 'later' }, el('b', { textContent: '考え直したこと' }), n.after)] : []),
+      del);
+    d.dataset.id = n.id;
+    return d;
+  }));
+}
+
+/* ---- つなぎ込み ---- */
+function route() {
+  const view = location.hash === '#notes' ? 'notes' : 'think';
+  saveAfter();
+  $('think').hidden = view !== 'think';
+  $('notes').hidden = view !== 'notes';
+  for (const a of document.querySelectorAll('nav a')) { if (a.hash === `#${view}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  if (view === 'notes') drawNotes();
+  scrollTo(0, 0);
+}
+
+for (const id of ['question', 'mine']) $(id).oninput = () => { saveDraft(); draw(); };
+$('question').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) e.preventDefault(); };
+$('other').onclick = () => { $('question').value = questionOf(new Date(), ++step); saveDraft(); draw(); };
+$('go').onclick = go;
+$('stop').onclick = () => stopper?.abort();
+$('after').onchange = saveAfter;
+$('again').onclick = () => { saveAfter(); reset(questionOf(new Date(), ++step)); scrollTo(0, 0); $('mine').focus({ preventScroll: true }); };
+addEventListener('hashchange', route);
+
+let draft = null;
+try { draft = JSON.parse(storage.getItem(DRAFT)); } catch { /* 下書きなし */ }
+const kept = typeof draft?.mine === 'string' && draft.mine.trim() && typeof draft.question === 'string';
+$('question').value = kept ? draft.question : questionOf();
+$('mine').value = kept ? draft.mine : '';
+
+const use = async (name) => { try { return (await globalThis.claude?.use?.(name)) ?? null; } catch { return null; } };
+use('sample').then((s) => { sample = s; waiting = false; if (state === 'write') draw(); });
+use('db').then((db) => { if (db) notes.connect(db); });
+route(); draw();
+</script>
+</body>
+</html>

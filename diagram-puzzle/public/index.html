@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>構成図パズル</title>
+<meta name="claude:search" content="お題に合うクラウドの部品を選び、青い図面の空欄に置いて構成図を完成させるパズル。AWSとAzureを切り替えられ、答え合わせでは選んだ理由と落とし穴を説明する。木の札のような部品と青い方眼紙の画面。システム設計、アーキテクチャ、クラウド資格の練習。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="in">
+  <h1><a href="#list">構成図パズル</a></h1>
+  <div class="cloud" role="group" aria-label="クラウドの種類"><button type="button" data-cloud="aws">AWS</button><button type="button" data-cloud="azure">Azure</button></div>
+</header>
+<main class="in">
+  <section id="list">
+    <p>お題に合う部品を選んで、図の空欄をうめましょう。<span id="score"></span></p>
+    <div id="puzzles"></div>
+  </section>
+  <section id="play" hidden>
+    <a class="back" href="#list">お題の一覧</a>
+    <h2 id="title" tabindex="-1"></h2>
+    <p id="story"></p>
+    <div class="work">
+      <div class="paper"><div id="board"></div></div>
+      <div class="side">
+        <p id="guide" role="status"></p>
+        <div id="tray"></div>
+        <div id="result" hidden></div>
+        <div class="buttons"><button id="check" class="primary" type="button">答え合わせ</button><button id="retry" class="primary" type="button" hidden>まちがえた所だけやり直す</button><a id="next" class="primary" hidden>次のお題へ</a><button id="clear" type="button">最初から</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="in"><p>正解は「このお題なら、まず選びたい形」の1つです。実際の設計では、費用や社内のルールによって別の形も選ばれます。</p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

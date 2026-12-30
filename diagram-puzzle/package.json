@@ -1,0 +1,15 @@
+{
+  "name": "diagram-puzzle",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build:single": "node scripts/build-single.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:e2e": "node test/e2e.cjs"
+  }
+}
