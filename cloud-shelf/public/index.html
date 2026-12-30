@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>クラウドの本棚</title>
+<meta name="claude:search" content="AWSとAzureの似たサービスを、くらべて覚える4択クイズ。1回10問で、間違えたものは早めに、覚えたものは間をあけて出題する。覚えるほど、木の本棚に並ぶ本に色がつく。サービスの対応表としても検索できる。暗記カード、単語帳、クラウド資格の勉強アプリ。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="in">
+    <h1>クラウドの本棚</h1>
+    <nav aria-label="画面の切り替え"><a href="#shelf">本棚</a><a href="#table">対応表</a></nav>
+  </div>
+</header>
+<main class="in" id="main">
+  <section id="shelf">
+    <div class="today">
+      <div>
+        <p class="lead">AWSとAzureの似たサービスを、くらべて覚えましょう。覚えるほど、本に色がつきます。</p>
+        <p id="status"></p>
+      </div>
+      <button id="start" class="primary" type="button"></button>
+    </div>
+    <div id="case"></div>
+    <p class="key"><span><i data-level="none"></i>まだ</span><span><i data-level="1"></i>覚えている途中</span><span><i data-level="3"></i>覚えた</span></p>
+  </section>
+
+  <section id="quiz" hidden aria-labelledby="q-text">
+    <div class="bar"><button id="quit" type="button">本棚に戻る</button><p id="count"></p></div>
+    <progress id="progress" aria-label="進み具合"></progress>
+    <h2 id="q-text" tabindex="-1"></h2>
+    <div id="choices"></div>
+    <div id="answer" hidden>
+      <p id="verdict" role="status"></p>
+      <div id="pair"></div>
+      <button id="next" class="primary" type="button"></button>
+    </div>
+  </section>
+
+  <section id="result" hidden aria-labelledby="r-title">
+    <h2 id="r-title" tabindex="-1"></h2>
+    <p id="r-text"></p>
+    <div id="r-list"></div>
+    <div class="buttons"><button id="again" class="primary" type="button">もう1回</button><button id="home" type="button">本棚を見る</button></div>
+  </section>
+
+  <section id="table" hidden>
+    <label class="search" for="find">サービスを探す</label>
+    <input id="find" type="search" placeholder="例:S3、ロードバランサー、認証" autocomplete="off" maxlength="60">
+    <p id="none" role="status"></p>
+    <div id="rows"></div>
+  </section>
+</main>
+<footer class="in">
+  <p>対応は「いちばん近いもの」で、まったく同じではありません。<a href="https://learn.microsoft.com/en-us/azure/architecture/aws-professional/" rel="noreferrer">Microsoftの公式の比較</a>をもとに、2026年12月に確かめました。</p>
+</footer>
+<dialog id="detail" aria-labelledby="d-title">
+  <h2 id="d-title"></h2>
+  <div id="d-body"></div>
+  <div class="buttons"><button id="d-shelf" type="button"></button><button id="d-close" class="primary" type="button">閉じる</button></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
