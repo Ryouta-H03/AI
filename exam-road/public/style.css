@@ -1,0 +1,76 @@
+/* 森の中の1本道。上から下へ歩き、着いた石に葉の色がつく。暗い画面では、月明かりの森になる。 */
+:root{color-scheme:light dark;
+--wall:light-dark(#faf6ee,#211a15);--ink:light-dark(#3b2f26,#f3e9dc);--sub:light-dark(#6c5e53,#c2b2a0);--soft:light-dark(#f0e7d8,#3a2f26);--line:light-dark(#e0d4c1,#4a3c30);--paper:light-dark(#fffefb,#33291f);
+--wood-land:light-dark(#e3e9d3,#272e22);--grass:light-dark(#6a5f4e,#c3c4ab);--way:light-dark(#d9bd92,#6b563e);--walked:light-dark(#b98f5c,#a8824f);--stone:light-dark(#fffefb,#3a4231);--edge:light-dark(#8d7a60,#a99c82);--tree:light-dark(#9db384,#46563a);--tree2:light-dark(#86a06d,#3b4a31);--trunk:light-dark(#a98a66,#5a4735);
+--denim:light-dark(#40566a,#a6bfd4);--leaf:light-dark(#4d6a3b,#a9c48d);--on:light-dark(#fffefb,#211a15);--brick:light-dark(#96402c,#f0a48e);
+--round:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Kosugi Maru","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.7 -apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
+h1,h2,h3,button,legend{font-family:var(--round)}
+h1,h2,h3,p{margin:0}
+.in{max-width:1080px;margin-inline:auto;padding-inline:16px}
+:focus-visible{outline:3px solid var(--denim);outline-offset:2px}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:22px;background:var(--soft);color:var(--ink);font-size:16px;cursor:pointer}
+.primary{background:var(--leaf);color:var(--on);font-weight:700}
+button:disabled{opacity:.6;cursor:default}
+input:not([type=radio]){width:100%;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:inherit;font:inherit}
+textarea{display:block;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:inherit;font:inherit;resize:vertical}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding-block:20px 14px}
+h1{font-size:clamp(26px,6.6vw,38px);line-height:1.2}
+/* 計画をつくる */
+#setup{display:grid;gap:20px;max-width:720px;padding-bottom:48px}
+fieldset{margin:0;padding:0;border:0}
+legend,#setup label[for]{padding:0;font:700 17px/1.6 var(--round)}
+#exams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+#exams legend{margin-bottom:8px}
+#exams label,#rest label{position:relative;display:flex;align-items:center;cursor:pointer}
+#exams label{min-height:64px;padding:10px 16px;border-radius:16px;background:var(--soft);line-height:1.4}
+#exams small{display:block;color:var(--sub);font-size:14px}
+#exams input,#rest input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#exams label:has(:checked),#rest label:has(:checked){background:var(--leaf);color:var(--on)}
+#exams label:has(:checked) small{color:inherit}
+label:has(:focus-visible){outline:3px solid var(--denim);outline-offset:2px}
+.two{display:grid;gap:16px}
+#rest div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#rest label{justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--soft)}
+.hint{margin:-16px 0 -12px;font-size:15px;color:var(--sub)}
+#wrong{color:var(--brick);font-weight:700}#wrong:empty{display:none}
+.buttons{display:flex;flex-wrap:wrap;gap:10px}
+/* 今日 */
+#view{display:grid;gap:18px;padding-bottom:48px}
+#now{padding:4px 2px}
+#now .count{font:700 17px/1.5 var(--round);color:var(--sub)}
+#now .count b{margin-inline:4px;font-size:46px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+#now h2{margin-top:10px;font-size:17px;color:var(--sub)}
+#now ul{margin:4px 0 0;padding:0;list-style:none}
+#now li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+#now li strong{display:block;font:700 21px/1.4 var(--round);overflow-wrap:anywhere}
+#now li span{font-size:15px;color:var(--sub)}
+#now li button{flex:none}
+#now .say{margin-top:12px}
+#now .late{margin-top:14px;padding:14px 16px;border-radius:16px;background:light-dark(#f6e4da,#46302a)}
+#now .late button{margin-top:10px;background:var(--paper)}
+/* 道 */
+#road{position:relative;overflow:hidden;border-radius:26px;background:var(--wood-land)}
+#road svg{position:absolute;left:0;top:0;pointer-events:none}
+#road ol{position:relative;margin:0;padding:0;list-style:none}
+#road li{position:absolute;left:0;right:0;display:flex;align-items:center;transform:translateY(-50%)}
+#road li>*{margin-left:var(--x)}
+#road button{display:flex;align-items:center;gap:12px;max-width:calc(100% - var(--x));padding:4px 12px 4px 0;background:none;text-align:left;border-radius:28px;line-height:1.35}
+.stone{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:48% 52% 50% 50%/54% 52% 48% 46%;background:var(--stone);border:2.5px solid var(--edge);font:700 15px/1 var(--round)}
+#road .done .stone{background:var(--leaf);border-color:var(--leaf);color:var(--on)}
+#road .here .stone{border-color:var(--denim);border-width:4px;box-shadow:0 0 0 6px light-dark(#40566a33,#a6bfd440)}
+#road small{display:block;font:14px/1.4 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--grass)}
+#road .over small{color:var(--brick);font-weight:700}
+#road .sign{max-width:calc(100% - var(--x) - 14px);padding:4px 14px;border-radius:6px;background:light-dark(#8a6439,#c69a63);color:light-dark(#fffefb,#211a15);font:700 15px/1.5 var(--round);transform:translateX(-10px)}
+#road .goal b{display:block;font:700 19px/1.4 var(--round)}
+#road .goal>div,#road .rev>div{padding-left:34px}
+#road .goal small,#road .rev small{color:var(--grass)}
+@media(min-width:900px){
+.two{grid-template-columns:1fr 1fr}
+#view{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:36px;align-items:start}
+#now{position:sticky;top:20px}
+}
