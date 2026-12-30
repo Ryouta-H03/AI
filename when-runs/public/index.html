@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>いつ動く?</title>
+<meta name="claude:search" content="日本時間の予定を選ぶだけで、cronの式を作る道具。日本とUTCの2つの掛け時計で、9時間のずれと曜日のずれが見える。Linuxのcron、AWSのEventBridge SchedulerとEventBridgeルール、Azure Functionsのタイマーに対応。次に動く5回の日時も出る。定期実行、スケジュール、crontab、NCRONTAB。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="in"><h1>いつ動く?</h1><p>日本時間で予定を選ぶと、cronの式ができます。</p></header>
+<main class="in">
+  <form id="plan">
+    <div class="tabs" role="group" aria-label="くり返し方" id="types"></div>
+    <div id="opts"></div>
+  </form>
+  <section class="wall"><h2 id="words"></h2>
+    <div class="clocks">
+      <figure><svg id="jst" viewBox="-60 -60 120 120" aria-hidden="true"></svg><figcaption><b>日本</b><span id="jst-at"></span></figcaption></figure>
+      <figure><svg id="utc" viewBox="-60 -60 120 120" aria-hidden="true"></svg><figcaption><b>UTC</b><span id="utc-at"></span></figcaption></figure>
+    </div>
+    <p id="gap"></p>
+  </section>
+  <section id="out" aria-label="cronの式"></section>
+  <section id="runs"><h2>次に動く5回(日本時間)</h2><ol id="next"></ol></section>
+</main>
+<footer class="in"><p>式の形は合っていても、動かす所の時計の設定が違うと、違う時刻に動きます。はじめは、次の1回が思った時刻に動いたかを確かめてください。</p></footer>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
