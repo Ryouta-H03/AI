@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>3行日記</title>
+<meta name="claude:search" content="1日に3行だけ書く日記。よかったこと、気づいたこと、明日やることを1行ずつ書き、1週間前、1か月前、1年前の今日の日記を読み返せる。時間に合わせて空の色が変わる窓辺の絵と、書いた日に葉がつく暦がある。日記、ジャーナル、ふり返り、習慣づけ。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="scene" data-sky="noon">
+  <svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <rect class="room" x="-1600" width="4000" height="260"/>
+    <rect class="sky" x="230" y="22" width="340" height="196"/>
+    <circle class="sun" cx="500" cy="82" r="22"/>
+    <g class="stars"><circle cx="270" cy="60" r="2"/><circle cx="330" cy="92" r="1.5"/><circle cx="372" cy="48" r="2"/><circle cx="430" cy="78" r="1.5"/><circle cx="548" cy="50" r="2"/><circle cx="452" cy="120" r="1.5"/></g>
+    <path class="far" d="M230 168q60-46 128-14t120-20q50-20 92 12v72H230z"/>
+    <path class="near" d="M230 192q90-34 170-8t170-10v44H230z"/>
+    <path class="frame" d="M218 10h364v220H218zM230 22v196h164V22zM406 22v196h164V22z" fill-rule="evenodd"/>
+    <path class="curtain" d="M150 0h92q4 120-34 234h-58zM650 0h-92q-4 120 34 234h58z"/>
+    <path class="fold" d="M176 0q6 120-8 234M208 0q2 120-20 234M624 0q-6 120 8 234M592 0q-2 120 20 234"/>
+    <rect class="sill" x="-1600" y="230" width="4000" height="30"/>
+    <path class="stem" d="M452 200q-2-40-18-56M452 200q0-46 6-76M452 200q4-34 24-48"/>
+    <g class="leaf"><ellipse cx="430" cy="138" rx="17" ry="9" transform="rotate(48 430 138)"/><ellipse cx="459" cy="116" rx="18" ry="9" transform="rotate(-82 459 116)"/><ellipse cx="482" cy="146" rx="17" ry="9" transform="rotate(-38 482 146)"/><ellipse cx="438" cy="170" rx="13" ry="7" transform="rotate(30 438 170)"/><ellipse cx="468" cy="172" rx="13" ry="7" transform="rotate(-34 468 172)"/></g>
+    <path class="pot" d="M428 196h48l-6 34h-36z"/>
+  </svg>
+</header>
+<main>
+  <article class="page">
+    <h1>3行日記</h1>
+    <div class="date"><button id="prev" type="button" aria-label="前の日">‹</button><h2 id="date" aria-live="polite"></h2><button id="next-day" type="button" aria-label="次の日">›</button></div>
+    <div id="yesterday" hidden><p>昨日決めた「明日やること」</p><label><input id="done" type="checkbox"><span id="plan"></span></label></div>
+    <form id="form">
+      <label for="good">よかったこと</label><input id="good" maxlength="120" autocomplete="off" enterkeyhint="next">
+      <label for="noticed">気づいたこと</label><input id="noticed" maxlength="120" autocomplete="off" enterkeyhint="next">
+      <label for="next">明日やること</label><input id="next" maxlength="120" autocomplete="off" enterkeyhint="done">
+    </form>
+    <p id="saved" role="status"></p>
+    <button id="today" type="button" hidden>今日に戻る</button>
+  </article>
+  <section id="back" aria-labelledby="back-title"><h2 id="back-title">あの日の日記</h2><div id="backs"></div></section>
+  <section class="month" aria-labelledby="month">
+    <div class="date"><button id="prev-month" type="button" aria-label="前の月">‹</button><h2 id="month" aria-live="polite"></h2><button id="next-month" type="button" aria-label="次の月">›</button></div>
+    <div id="grid"></div>
+    <p id="count"></p>
+  </section>
+  <footer><button id="copy" type="button">日記を全部コピーする</button><p id="copied" role="status"></p></footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
