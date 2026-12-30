@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>AIと考えくらべ</title>
+<meta name="claude:search" content="問いに自分の答えを書き終えるまで、AIの答えが見えないノート。書いたあとに、木の机の上で2枚の紙を並べて見くらべ、共通する考え、自分だけの視点、見落としていた視点を確かめる。問いは毎日変わり、自分でも書ける。考える練習、ジャーナリング、思考ノート。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="in">
+  <h1>AIと考えくらべ</h1>
+  <nav aria-label="画面の切り替え"><a href="#think">考える</a><a href="#notes">きろく</a></nav>
+</header>
+<main>
+  <section id="think">
+    <div class="in ask">
+      <label for="question">今日の問い(書きかえてもかまいません)</label>
+      <textarea id="question" rows="2" maxlength="200"></textarea>
+      <button id="other" type="button">別の問いにする</button>
+    </div>
+    <div class="desk">
+      <div class="in sheets">
+        <article class="sheet mine">
+          <label for="mine"><b>あなたの答え</b></label>
+          <textarea id="mine" maxlength="2000" placeholder="思いついた順でかまいません。まずは自分の言葉で。"></textarea>
+        </article>
+        <article class="sheet ai" id="sheet" aria-labelledby="ai-name">
+          <div id="closed"><p>AIの答えは、ふせてあります。<br>先にあなたの考えを書きましょう。</p></div>
+          <div id="opened" hidden><b id="ai-name">AIの答え</b><p id="ai" aria-live="polite"></p></div>
+        </article>
+      </div>
+      <div class="in act">
+        <p id="note" role="status"></p>
+        <button id="stop" type="button" hidden>止める</button>
+        <button id="go" class="primary" type="button"></button>
+      </div>
+    </div>
+    <div class="in" id="compare" hidden>
+      <div id="points"></div>
+      <label for="after" id="next"></label>
+      <textarea id="after" rows="3" maxlength="1000" placeholder="考え直したことがあれば、ひとこと(なくてもかまいません)"></textarea>
+      <div class="buttons"><button id="again" class="primary" type="button">次の問いへ</button><a href="#notes">きろくを見る</a></div>
+    </div>
+  </section>
+  <section id="notes" class="in" hidden>
+    <p id="empty"></p>
+    <div id="list"></div>
+  </section>
+</main>
+<footer class="in"><p>AIの答えは、あなたの答えを見ずに書かれます。1つの意見なので、間違っていることもあります。</p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

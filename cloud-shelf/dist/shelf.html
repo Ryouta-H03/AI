@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>クラウドの本棚</title>
+<meta name="claude:search" content="AWSとAzureの似たサービスを、くらべて覚える4択クイズ。1回10問で、間違えたものは早めに、覚えたものは間をあけて出題する。覚えるほど、木の本棚に並ぶ本に色がつく。サービスの対応表としても検索できる。暗記カード、単語帳、クラウド資格の勉強アプリ。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<style>
+/* 木の本棚と、日の入る白い壁。暗い画面では、灯りを落とした夜の書斎になる。 */
+:root{color-scheme:light dark;
+--wall:light-dark(#faf6ee,#211a15);--card:light-dark(#fffefb,#2d241d);--ink:light-dark(#3b2f26,#f3e9dc);--sub:light-dark(#6c5e53,#c2b2a0);
+--line:light-dark(#e0d4c1,#4a3c30);--blank:light-dark(#f3ecdf,#453a30);--wood:light-dark(#dcb988,#6b4d33);--edge:light-dark(#b98f5c,#4b3422);--back:light-dark(#c9a272,#382718);
+--leaf:light-dark(#4d6a3b,#a9c48d);--on:light-dark(#fffefb,#211a15);--denim:light-dark(#40566a,#a6bfd4);--bad:light-dark(#9c3d22,#f0a088);
+--mark:light-dark(#b98f5c,#d9a869);
+--round:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Kosugi Maru","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.7 -apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
+h1,h2,h3,button,nav,.pair b{font-family:var(--round)}
+p{margin:0}
+.in{max-width:1120px;margin:auto;padding-inline:16px}
+:focus-visible{outline:3px solid var(--denim);outline-offset:2px}
+h2:focus{outline:0}
+button{min-height:44px;padding:8px 20px;border:0;border-radius:22px;background:var(--blank);color:var(--ink);font-size:16px;cursor:pointer}
+.primary{background:var(--leaf);color:var(--on);font-weight:700}
+a{color:inherit}
+
+header .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;padding-block:20px 8px}
+h1{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.2}
+nav{display:flex;margin-inline:-14px}
+nav a{padding:10px 14px;text-decoration:none;font-weight:700;color:var(--sub);box-shadow:inset 0 0 0 var(--wood)}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -4px 0 -1px var(--mark)}
+
+.today{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 32px;margin-block:8px 20px}
+.today div{flex:1 1 320px}
+#status{color:var(--sub);font-size:15px}
+#start{min-height:52px;padding-inline:28px;border-radius:26px;font-size:17px}
+
+/* 本棚 */
+#case{display:grid;grid-template-columns:minmax(0,1fr);background:var(--back);border:10px solid var(--wood);border-bottom-width:16px;border-radius:8px;box-shadow:0 10px 30px #5a3c1426}
+.board{border-bottom:10px solid var(--wood);box-shadow:inset 0 10px 14px -10px #3b1f0066}
+.board h3{display:flex;margin:0;font-size:14px}
+.board h3 button{display:flex;flex:1;justify-content:space-between;align-items:center;padding:4px 12px;border-radius:0;background:none;color:light-dark(#33220f,#f3e9dc);font-size:15px;font-weight:700;text-align:left}
+.board h3 span{font-size:13px;font-weight:400}
+.books{display:flex;align-items:flex-end;gap:2px;height:140px;padding-inline:8px}
+.book{flex:0 1 40px;height:var(--h);min-height:0;padding:8px 0;border-radius:4px 4px 0 0;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;background:var(--blank);color:light-dark(#5b4c40,#dccdbb);font:600 13px/1 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;white-space:nowrap;box-shadow:inset 3px 0 #ffffff24,inset -2px 0 #0000001a}
+.book[data-level="0"],.book[data-level="1"],.book[data-level="2"]{color:var(--ink)}
+.book[data-level="0"]{background:color-mix(in srgb,var(--c) 16%,var(--blank))}
+.book[data-level="1"]{background:color-mix(in srgb,var(--c) 28%,var(--blank))}
+.book[data-level="2"]{background:color-mix(in srgb,var(--c) 42%,var(--blank))}
+.book[data-level="3"],.book[data-level="4"],.book[data-level="5"]{background:var(--c);color:#fffefb}
+@media(hover:hover){.book:hover{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:no-preference){.book{transition:transform .15s,background .4s}}
+[data-shelf=compute]{--c:#9a4a2f}[data-shelf=storage]{--c:#7a5a14}[data-shelf=database]{--c:#4d6a3b}[data-shelf=network]{--c:#40566a}
+[data-shelf=security]{--c:#7b3b3b}[data-shelf=message]{--c:#2f6163}[data-shelf=data]{--c:#6d4560}[data-shelf=ops]{--c:#4a4d7c}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:14px;font-size:14px;color:var(--sub)}
+.key span{display:flex;align-items:center;gap:8px}
+.key i{width:14px;height:20px;border-radius:3px 3px 0 0;background:var(--blank);box-shadow:inset 0 0 0 1px var(--line)}
+.key i[data-level="1"]{background:color-mix(in srgb,#40566a 35%,var(--blank))}.key i[data-level="3"]{background:#40566a}
+
+/* クイズ */
+#quiz,#result{max-width:680px;margin:auto}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block:8px 12px}
+.bar button{padding-inline:16px;font-size:15px}
+.bar p{color:var(--sub);font-variant-numeric:tabular-nums}
+progress{display:block;width:100%;height:8px;border:0;border-radius:4px;overflow:hidden;background:var(--blank);appearance:none}
+progress::-webkit-progress-bar{background:var(--blank)}progress::-webkit-progress-value{background:var(--mark)}progress::-moz-progress-bar{background:var(--mark)}
+h2{font-size:clamp(20px,5.4vw,26px);line-height:1.5;margin:24px 0 16px;text-wrap:pretty}
+#choices{display:grid;gap:10px}
+#choices button{min-height:56px;padding:10px 18px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);text-align:left;font-size:17px;font-weight:600;color:var(--ink);overflow-wrap:anywhere;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#choices button:disabled{cursor:default;opacity:1;color:var(--sub);background:none}
+#choices .right:disabled{color:var(--on);background:var(--leaf);box-shadow:none}
+#choices .wrong:disabled{color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad)}
+#choices small{flex:none;font-size:14px}
+#answer{margin-top:20px}
+#verdict{font:700 20px/1.5 var(--round);margin-bottom:10px}
+#next{width:100%;min-height:52px;margin-top:16px;border-radius:26px}
+
+/* AWSとAzureの2冊を並べた説明 */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:2px;border-radius:14px;overflow:hidden;background:var(--line);box-shadow:0 0 0 1px var(--line)}
+.pair div{padding:12px 14px;background:var(--card)}
+.pair small{display:block;color:var(--sub);font-size:13px}
+.pair b{display:block;font-size:17px;line-height:1.4;overflow-wrap:anywhere}
+.pair p{grid-column:1/-1;padding:12px 14px;background:var(--card)}
+.pair p+p{margin-top:-2px;padding-top:0;color:var(--sub)}
+
+#r-text{margin-bottom:20px}
+#r-list{display:grid;gap:14px}
+.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+
+/* 対応表 */
+.search{display:block;margin-top:8px;font-weight:700}
+#find{width:100%;min-height:50px;padding:10px 18px;border:1px solid var(--line);border-radius:25px;background:var(--card);color:var(--ink);font:inherit}
+::placeholder{color:var(--sub);opacity:1}
+#none:not(:empty){margin-top:20px}
+#rows h2{margin:28px 0 6px;font-size:20px}
+#rows ul{list-style:none;margin:0;padding:0;border-top:2px solid var(--mark)}
+#rows summary{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;list-style:none}
+#rows summary::-webkit-details-marker{display:none}
+#rows summary b{font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+#rows summary span{grid-column:1/-1;color:var(--sub);font-size:14px}
+#rows details[open] summary{border-bottom:0}
+#rows details p{padding:0 4px 14px;border-bottom:1px solid var(--line)}
+footer{padding-block:32px 48px;color:var(--sub);font-size:14px}
+
+dialog{width:min(520px,calc(100vw - 24px));border:0;border-radius:20px;padding:20px;background:var(--wall);color:var(--ink)}
+dialog::backdrop{background:#3b2f2699}
+dialog h2{margin:0 0 14px;font-size:18px}
+dialog .buttons{justify-content:space-between}
+
+@media(min-width:760px){
+#case{grid-template-columns:repeat(2,minmax(0,1fr))}
+.board:nth-child(odd){border-right:10px solid var(--wood)}
+.board:nth-last-child(-n+2){border-bottom:0}
+#rows summary{grid-template-columns:1fr 1fr 1.6fr}
+#rows summary span{grid-column:auto;font-size:15px}
+}
+@media(max-width:759px){.board:last-child{border-bottom:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <h1>クラウドの本棚</h1>
+    <nav aria-label="画面の切り替え"><a href="#shelf">本棚</a><a href="#table">対応表</a></nav>
+  </div>
+</header>
+<main class="in" id="main">
+  <section id="shelf">
+    <div class="today">
+      <div>
+        <p class="lead">AWSとAzureの似たサービスを、くらべて覚えましょう。覚えるほど、本に色がつきます。</p>
+        <p id="status"></p>
+      </div>
+      <button id="start" class="primary" type="button"></button>
+    </div>
+    <div id="case"></div>
+    <p class="key"><span><i data-level="none"></i>まだ</span><span><i data-level="1"></i>覚えている途中</span><span><i data-level="3"></i>覚えた</span></p>
+  </section>
+
+  <section id="quiz" hidden aria-labelledby="q-text">
+    <div class="bar"><button id="quit" type="button">本棚に戻る</button><p id="count"></p></div>
+    <progress id="progress" aria-label="進み具合"></progress>
+    <h2 id="q-text" tabindex="-1"></h2>
+    <div id="choices"></div>
+    <div id="answer" hidden>
+      <p id="verdict" role="status"></p>
+      <div id="pair"></div>
+      <button id="next" class="primary" type="button"></button>
+    </div>
+  </section>
+
+  <section id="result" hidden aria-labelledby="r-title">
+    <h2 id="r-title" tabindex="-1"></h2>
+    <p id="r-text"></p>
+    <div id="r-list"></div>
+    <div class="buttons"><button id="again" class="primary" type="button">もう1回</button><button id="home" type="button">本棚を見る</button></div>
+  </section>
+
+  <section id="table" hidden>
+    <label class="search" for="find">サービスを探す</label>
+    <input id="find" type="search" placeholder="例:S3、ロードバランサー、認証" autocomplete="off" maxlength="60">
+    <p id="none" role="status"></p>
+    <div id="rows"></div>
+  </section>
+</main>
+<footer class="in">
+  <p>対応は「いちばん近いもの」で、まったく同じではありません。<a href="https://learn.microsoft.com/en-us/azure/architecture/aws-professional/" rel="noreferrer">Microsoftの公式の比較</a>をもとに、2026年12月に確かめました。</p>
+</footer>
+<dialog id="detail" aria-labelledby="d-title">
+  <h2 id="d-title"></h2>
+  <div id="d-body"></div>
+  <div class="buttons"><button id="d-shelf" type="button"></button><button id="d-close" class="primary" type="button">閉じる</button></div>
+</dialog>
+<script type="module">
+// 本棚に並ぶ本。1冊が「AWSとAzureの似たサービス」1組。
+// does: 何をするものか(クイズの問題文にもなるので、サービス名を書かない)
+// diff: 覚えておきたいちがい  short: 背表紙の文字  near: 答えが紛らわしいため、選択肢に一緒に出さない本
+// idは覚えた記録と結びつくので、あとから変えない。
+const SHELVES = [
+  { id: 'compute', name: '動かす' },
+  { id: 'storage', name: 'しまう' },
+  { id: 'database', name: 'データベース' },
+  { id: 'network', name: 'つなぐ' },
+  { id: 'security', name: '守る' },
+  { id: 'message', name: '受け渡す' },
+  { id: 'data', name: '分析・AI' },
+  { id: 'ops', name: '見張る・管理する' },
+];
+
+const book = (shelf, id, aws, azure, does, diff, extra = {}) => ({ shelf, id, aws, azure, does, diff, short: aws.replace(/^(Amazon|AWS) /, ''), near: [], ...extra });
+
+const BOOKS = [
+  book('compute', 'vm', 'Amazon EC2', 'Azure Virtual Machines', '仮想サーバーを借りて、OSから自由に使う', '考え方はほぼ同じ。Azureの一時ディスクの中身は、VMの割り当てを解除すると消えます。'),
+  book('compute', 'functions', 'AWS Lambda', 'Azure Functions', 'サーバーを用意せず、出来事をきっかけに短いプログラムを動かす', 'どちらも動いた分だけの支払いが基本。Azureには、状態を持つ長い処理をコードで書けるDurable Functionsもあります。'),
+  book('compute', 'webapp', 'AWS Elastic Beanstalk', 'Azure App Service', 'コードを渡すだけで、WebアプリやAPIを公開する', 'Beanstalkは自分のアカウントにEC2などを組み立てる仕組み。App Serviceは、サーバーが見えない形で使います。', { near: ['static', 'containers'], short: 'Beanstalk' }),
+  book('compute', 'k8s', 'Amazon EKS', 'Azure Kubernetes Service', '管理されたKubernetesで、多くのコンテナを動かす', 'Azureでは略してAKS。管理をさらに任せるAutomaticという形も選べます。'),
+  book('compute', 'containers', 'Amazon ECS', 'Azure Container Apps', 'Kubernetesを自分で扱わずに、コンテナを動かす', 'ECSは動かす場所にEC2かFargateを選びます。Container Appsは最初からサーバーなしで、増減や通信の振り分けも込みです。', { near: ['webapp', 'k8s'] }),
+  book('compute', 'registry', 'Amazon ECR', 'Azure Container Registry', 'コンテナのイメージを保管し、配る', '役割は同じ。Azureでは略してACRと呼びます。'),
+  book('compute', 'autoscale', 'Amazon EC2 Auto Scaling', 'Virtual Machine Scale Sets', '混み具合に合わせて、仮想サーバーの台数を自動で増減する', 'Azureでは、仮想サーバーはScale Sets、WebアプリはApp Serviceの機能、と分かれています。', { near: ['vm'], short: 'Auto Scaling' }),
+  book('compute', 'static', 'AWS Amplify Hosting', 'Azure Static Web Apps', 'Gitとつないで、画面だけのWebサイトを自動で公開する', 'Static Web Appsには、サーバーなしのAPIを一緒に載せる仕組みがあります。', { near: ['webapp'], short: 'Amplify' }),
+
+  book('storage', 'object', 'Amazon S3', 'Azure Blob Storage', '画像やバックアップなどのファイルを、容量を気にせずまるごと保存する', 'S3はバケットに直接入れます。Azureは「ストレージアカウント」の中にコンテナを作って入れます。', { near: ['archive'] }),
+  book('storage', 'disk', 'Amazon EBS', 'Azure Managed Disks', '仮想サーバーにつなぐディスク', 'Azureでは、OSを入れるディスクに使える種類が決まっています。Ultra DiskとPremium SSD v2は使えません。'),
+  book('storage', 'files', 'Amazon EFS', 'Azure Files', '複数のサーバーから同時に開ける、共有フォルダー', 'EFSはNFSだけ。Azure FilesはNFSに加え、Windowsでおなじみの共有方式SMBも使えます。', { near: ['netapp'] }),
+  book('storage', 'archive', 'Amazon S3 Glacier Deep Archive', 'Blob Storage アーカイブ層', 'めったに取り出さないデータを、とても安く長く保管する', 'どちらも取り出しに時間がかかり、最低180日の保管が前提です。すぐ読みたいなら、もう1段上の層を選びます。', { near: ['object'], short: 'Glacier' }),
+  book('storage', 'netapp', 'Amazon FSx for NetApp ONTAP', 'Azure NetApp Files', 'NetAppの技術を使った、高性能な共有ストレージ', 'AWSのFSxには、NetApp以外にWindows用やLustre用もあります。', { near: ['files'], short: 'FSx ONTAP' }),
+
+  book('database', 'rdb', 'Amazon RDS', 'Azure SQL Database', '表の形でデータを扱うデータベースを、管理を任せて使う', 'RDSは1つのサービスで複数の製品を選べます。Azureは製品ごとに別サービスで、MySQLやPostgreSQLには専用のものがあります。'),
+  book('database', 'nosql', 'Amazon DynamoDB', 'Azure Cosmos DB', '決まった表の形にしばられず、大量の読み書きを速くさばく', 'どちらもパーティションキーで分散します。Cosmos DBは、MongoDBやCassandraなど複数の方式の窓口を選べます。'),
+  book('database', 'cache', 'Amazon ElastiCache', 'Azure Managed Redis', 'よく使うデータをメモリに置いて、表示を速くする', '以前のAzure Cache for Redisは終了が決まっていて、Azure Managed Redisが後継です。'),
+
+  book('network', 'vnet', 'Amazon VPC', 'Azure Virtual Network', 'クラウドの中に、自分専用のネットワークを作る', 'AWSのサブネットは1つのアベイラビリティーゾーンの中だけ。Azureのサブネットは、リージョン内の全ゾーンにまたがります。'),
+  book('network', 'l7', 'Application Load Balancer', 'Azure Application Gateway', 'URLなどHTTPの中身を見て、アクセスを振り分ける', 'どちらもレイヤー7。Azureは名前に「Load Balancer」が付かないので注意。', { short: 'ALB' }),
+  book('network', 'l4', 'Network Load Balancer', 'Azure Load Balancer', '通信の中身は見ずに、TCPやUDPを高速に振り分ける', 'どちらもレイヤー4。Azureで単に「Load Balancer」と言えばこちらです。', { short: 'NLB' }),
+  book('network', 'cdn', 'Amazon CloudFront', 'Azure Front Door', '世界中の拠点から、利用者の近くでコンテンツを配る', 'Front Doorは配信に加え、複数リージョンへの振り分けも1つで担います。'),
+  book('network', 'dns', 'Amazon Route 53', 'Azure DNS', 'ドメイン名をIPアドレスに変換する', 'Route 53は状況に応じた振り分けもできます。Azureでは、それは別サービスのTraffic Managerの役目です。'),
+  book('network', 'sg', 'セキュリティグループ', 'ネットワーク セキュリティ グループ', '仮想サーバーに出入りする通信を、ルールで許可する', 'Azureではサブネットにも付けられ、許可だけでなく拒否も書けます。AWSで拒否を書くのはネットワークACLです。', { short: 'SG' }),
+  book('network', 'dedicated', 'AWS Direct Connect', 'Azure ExpressRoute', '会社とクラウドを、インターネットを通らない専用線で結ぶ', '役割は同じ。どちらも、専用線というだけでは暗号化されるとは限りません。', { near: ['vpn', 'hub'] }),
+  book('network', 'vpn', 'AWS Site-to-Site VPN', 'Azure VPN Gateway', '会社とクラウドを、インターネット上の暗号化した通り道で結ぶ', '専用線より早く安く始められます。Azureは選ぶゲートウェイの大きさで、速さの上限が変わります。', { near: ['dedicated', 'hub'], short: 'VPN' }),
+  book('network', 'hub', 'AWS Transit Gateway', 'Azure Virtual WAN', '多くのネットワークを、1つの中継点に集めてつなぐ', 'ネットワーク同士を直接つなぐ「ピアリング」は、どちらも先の先までは届きません。数が増えたら中継点の出番です。', { near: ['vpn', 'dedicated'] }),
+  book('network', 'bastion', 'Session Manager', 'Azure Bastion', '仮想サーバーに公開IPを付けずに、安全にログインする', 'Session ManagerはSystems Managerの機能の1つ。Bastionは、仮想ネットワークに置いて使うサービスです。'),
+
+  book('security', 'access', 'AWS IAM', 'Azure RBAC', '誰が何をしてよいか、権限を決める', 'AWSはIAMだけで人と権限の両方を扱えます。Azureは、人の管理がEntra ID、リソースの権限がRBACと分かれています。', { near: ['sso'] }),
+  book('security', 'sso', 'AWS IAM Identity Center', 'Microsoft Entra ID', '社員のIDをまとめ、1回のログインで使えるようにする', 'Entra IDの以前の名前はAzure Active Directory。Microsoft 365のログインにも使われています。', { near: ['access', 'customer'], short: 'Identity Center' }),
+  book('security', 'customer', 'Amazon Cognito', 'Microsoft Entra External ID', '自分のアプリに、お客さん用の登録とログインを付ける', '社員用ではなく「アプリの利用者用」と覚えると区別できます。', { near: ['sso'] }),
+  book('security', 'keys', 'AWS KMS', 'Azure Key Vault', '暗号化に使う鍵を、安全に作って管理する', 'Key Vaultは、パスワードなどの秘密情報や証明書も一緒に預かります。AWSでは、秘密情報はSecrets Managerの役目です。'),
+  book('security', 'firewall', 'AWS Network Firewall', 'Azure Firewall', 'ネットワーク全体の出入り口に、管理されたファイアウォールを置く', 'Azure FirewallはBasic、Standard、Premiumの3段階から選びます。', { short: 'NW Firewall' }),
+  book('security', 'ddos', 'AWS Shield', 'Azure DDoS Protection', '大量の通信を送りつけて止めようとする攻撃から守る', 'どちらも基本の守りは無料で付き、手厚い守りは有料です。'),
+  book('security', 'posture', 'Amazon Inspector', 'Microsoft Defender for Cloud', 'サーバーなどに弱点がないか、自動で調べる', 'Inspectorは弱点探しが専門。Defender for Cloudは、設定の点検や攻撃の検知まで広く受け持ちます。'),
+
+  book('message', 'queue', 'Amazon SQS', 'Azure Queue Storage', '処理の依頼を列に並べ、手が空いた側が順に受け取る', '順番の保証や重複の検出が必要なら、AzureではService Busのキューを選びます。', { near: ['pubsub'] }),
+  book('message', 'pubsub', 'Amazon SNS', 'Azure Service Bus トピック', '1つのメッセージを、複数の受け取り手に同時に配る', 'SNSはメールやSMSも送れます。Service Busはアプリ同士の受け渡し用で、人への通知には別のサービスを使います。', { near: ['queue', 'event'] }),
+  book('message', 'event', 'Amazon EventBridge', 'Azure Event Grid', '「ファイルが置かれた」などの出来事を、決めた相手に知らせる', '名前が似たEvent Hubsは、大量データを流し込むための別サービスです。', { near: ['pubsub'] }),
+  book('message', 'stream', 'Amazon Kinesis Data Streams', 'Azure Event Hubs', 'センサーやログなど、流れ続ける大量のデータを受け止める', 'Event Hubsは、Kafka用のアプリからもつなげます。', { short: 'Kinesis' }),
+  book('message', 'workflow', 'AWS Step Functions', 'Azure Logic Apps', '複数の処理を、順番や条件を決めて自動で進める', 'Logic Appsは画面で組み立て、外部サービスとの接続が豊富。コードで書きたいなら、AzureではDurable Functionsです。'),
+  book('message', 'api', 'Amazon API Gateway', 'Azure API Management', 'APIの入り口を1つにまとめ、認証や回数制限をかける', 'API Managementには、APIを使う開発者向けの案内サイトを作る機能もあります。'),
+
+  book('data', 'warehouse', 'Amazon Redshift', 'Fabric Data Warehouse', '大量のデータをためて、SQLで集計・分析する', 'FabricはMicrosoftの分析用サービスをまとめた製品。この倉庫機能はその一部です。'),
+  book('data', 'etl', 'AWS Glue', 'Azure Data Factory', 'あちこちのデータを集め、使いやすい形に整えて運ぶ', 'Data Factoryは画面で流れを組み立てるのが中心。新しい世代として、Fabric版のData Factoryもあります。'),
+  book('data', 'spark', 'Amazon EMR', 'Azure Databricks', 'Apache Sparkで、とても大きなデータを分散して処理する', 'Azure Databricksは、Databricks社の製品をAzure上で使えるようにしたものです。'),
+  book('data', 'bi', 'AWS Quick Sight', 'Power BI', 'データをグラフやダッシュボードにして、みんなで見る', '以前の名前はAmazon QuickSight。Power BIはAzureの外でも広く使われています。', { short: 'Quick Sight' }),
+  book('data', 'genai', 'Amazon Bedrock', 'Microsoft Foundry', '用意された生成AIモデルを選び、自分のアプリに組み込む', 'Foundryの以前の名前はAzure AI Foundry。どちらも、複数の会社のモデルから選べます。'),
+  book('data', 'ml', 'Amazon SageMaker AI', 'Azure Machine Learning', '自分のデータで機械学習モデルを作り、育てて、公開する', '出来合いのモデルを使うならBedrockやFoundry、自分で作るならこちら、と分けると覚えやすいです。', { short: 'SageMaker AI' }),
+  book('data', 'search', 'Amazon OpenSearch Service', 'Azure AI Search', 'たくさんの文書から、全文検索や意味の近さで探す', 'OpenSearchはログの分析にも使われます。AI Searchは文書検索向けで、ログ分析には別のサービスを使います。', { short: 'OpenSearch' }),
+  book('data', 'ocr', 'Amazon Textract', 'Azure Document Intelligence', '書類の画像から、文字や表を読み取る', 'Document Intelligenceには、請求書やレシート用の準備済みモデルがあります。'),
+
+  book('ops', 'monitor', 'Amazon CloudWatch', 'Azure Monitor', 'サーバーやアプリの数値とログを集め、異常を知らせる', 'アプリの動きを細かく追うのは、AWSではX-Ray、AzureではApplication Insightsです。'),
+  book('ops', 'audit', 'AWS CloudTrail', 'Azure アクティビティ ログ', '誰がいつ、どのリソースを操作したかを記録する', '「調子を見る」のはCloudWatchやMonitor、「操作の証拠を残す」のはこちら、と区別します。'),
+  book('ops', 'iac', 'AWS CloudFormation', 'Bicep', 'サーバーやネットワークの構成を、ファイルに書いて自動で作る', 'BicepはAzure Resource Managerのための書き方。JSONのテンプレートより短く書けます。', { short: 'CloudFormation' }),
+  book('ops', 'policy', 'AWS Config', 'Azure Policy', 'リソースの設定が、会社のルールどおりか点検する', 'Configは設定の変化を記録して点検するもの。Azure Policyは、ルール違反の作成をその場で止めることもできます。'),
+  book('ops', 'org', 'AWS Organizations', 'Azure 管理グループ', 'たくさんの契約をまとめ、共通のルールをかける', 'まとめる単位は、AWSでは「アカウント」、Azureでは「サブスクリプション」です。'),
+  book('ops', 'advisor', 'AWS Trusted Advisor', 'Azure Advisor', '今の使い方を見て、節約や安全のための改善点を教えてくれる', 'Trusted Advisorの全項目を使うには、有料のサポート契約が必要。Azure Advisorは無料です。'),
+  book('ops', 'cost', 'AWS Cost Explorer', 'Microsoft Cost Management', 'クラウドの利用料金を、グラフで見て分析する', 'AWSで予算を超えそうなときの通知は、AWS Budgetsの役目。Azureでは同じCost Managementの中にあります。'),
+  book('ops', 'cicd', 'AWS CodePipeline', 'Azure Pipelines', 'コードの変更を、テストから公開まで自動で流す', 'Azure PipelinesはAzure DevOpsの一部。Azureでは、GitHub Actionsを使うことも多いです。'),
+];
+
+// 出題と「覚え具合」の計算。画面には触らない。
+// 記録は { 本のid: { level, due, at } }。level 0は未習得、due は次に出す日(通し番号)、at は記録した時刻。
+const WAIT = [0, 1, 3, 7, 14, 30]; // 正解を重ねるほど、次に出すまでの日数をのばす
+const LEARNED = 3; // ここまで来たら「覚えた」
+const ROUND = 10;
+
+/** その端末の暦での日付を、日数の通し番号にする */
+const dayOf = (d = new Date()) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5;
+
+function shuffle(list, random = Math.random) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** 復習する日が来た本を古い順に、足りなければ新しい本を各棚から順に選ぶ。どちらもなければ先の復習を前倒しする。 */
+function pickRound(books, records, today, size = ROUND) {
+  const rank = new Map();
+  const seen = {};
+  for (const b of books) { seen[b.shelf] = (seen[b.shelf] ?? 0) + 1; rank.set(b.id, seen[b.shelf]); }
+  const known = books.filter((b) => records[b.id]).sort((a, b) => records[a.id].due - records[b.id].due);
+  const due = known.filter((b) => records[b.id].due <= today);
+  const fresh = books.filter((b) => !records[b.id]).sort((a, b) => rank.get(a.id) - rank.get(b.id));
+  const main = [...due, ...fresh];
+  return (main.length ? main : known).slice(0, size);
+}
+
+/** 答えたあとの記録。予定より早い復習で正解しても、覚え具合は上げない。 */
+function grade(record, correct, today, at = Date.now()) {
+  if (!correct) return { level: 0, due: today, at };
+  if (record && record.due > today) return record;
+  const level = Math.min((record?.level ?? 0) + 1, WAIT.length - 1);
+  return { level, due: today + WAIT[level], at };
+}
+
+const KINDS = ['toAzure', 'toAws', 'whichAws', 'whichAzure'];
+
+/** 4択の問題を作る。紛らわしい本(near)は選択肢に入れず、同じ棚の本を優先する。 */
+function makeQuestion(book, books, random = Math.random) {
+  const kind = KINDS[Math.floor(random() * KINDS.length)];
+  const cloud = kind === 'toAzure' || kind === 'whichAzure' ? 'azure' : 'aws';
+  const others = shuffle(books.filter((b) => b.id !== book.id && !book.near.includes(b.id) && !b.near.includes(book.id)), random);
+  const same = others.filter((b) => b.shelf === book.shelf);
+  const wrong = [...same, ...others.filter((b) => b.shelf !== book.shelf)].slice(0, 3);
+  return { book, kind, cloud, answer: book[cloud], choices: shuffle([book, ...wrong].map((b) => b[cloud]), random) };
+}
+
+/** 2つの端末の記録を合わせる。同じ本は、あとから答えた方を残す。 */
+function mergeRecords(a, b) {
+  const out = { ...a };
+  for (const [id, r] of Object.entries(b ?? {})) {
+    const ok = r && Number.isInteger(r.level) && r.level >= 0 && r.level < WAIT.length && Number.isInteger(r.due) && Number.isFinite(r.at);
+    if (ok && !(out[id]?.at >= r.at)) out[id] = { level: r.level, due: r.due, at: r.at };
+  }
+  return out;
+}
+
+// 覚えた記録の保存。端末の中に置き、Claudeのページとして開いたときは本人の他の端末とも合わせる。
+
+
+const KEY = 'cloud-shelf.records';
+const PATH = 'progress/main';
+
+function createStore({ storage, onChange = () => {} }) {
+  let records = {};
+  try { records = mergeRecords({}, JSON.parse(storage.getItem(KEY))); } catch { /* 保存がない、または使えない */ }
+  let doc = null, sending = false, again = false;
+
+  const keep = () => { try { storage.setItem(KEY, JSON.stringify(records)); } catch { /* 使えない端末では、開いている間だけ覚える */ } };
+  const newer = (mine, theirs) => Object.keys(mine).some((id) => !(theirs[id]?.at >= mine[id].at));
+
+  async function send() {
+    if (!doc) return;
+    if (sending) { again = true; return; }
+    sending = true;
+    try {
+      do {
+        again = false;
+        const snap = await doc.get();
+        if (snap.metadata?.fromCache) break; // 古い控えかもしれないので上書きしない。次に届いたときに送る
+        const theirs = mergeRecords({}, snap.exists ? snap.data().records : {});
+        records = mergeRecords(records, theirs);
+        keep();
+        if (newer(records, theirs)) await doc.set({ records });
+      } while (again);
+    } catch (e) { console.warn('記録を送れませんでした', e?.code ?? e); }
+    sending = false;
+  }
+
+  return {
+    get records() { return records; },
+    save(id, record) { records = { ...records, [id]: record }; keep(); return send(); },
+    connect(db) {
+      doc = db.doc(PATH);
+      return doc.onSnapshot((snap) => {
+        const theirs = mergeRecords({}, snap.exists ? snap.data().records : {});
+        const changed = newer(theirs, records);
+        records = mergeRecords(records, theirs);
+        if (changed) { keep(); onChange(); }
+        if (!snap.metadata?.fromCache && newer(records, theirs)) send();
+      }, (e) => { doc = null; console.warn('記録を合わせられません', e?.code ?? e); });
+    },
+  };
+}
+
+
+
+
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const shelfName = (id) => SHELVES.find((s) => s.id === id).name;
+
+let storage = null;
+try { storage = localStorage; } catch { /* 使えない端末 */ }
+const store = createStore({ storage, onChange: () => { if (!$('shelf').hidden) drawShelf(); } });
+
+let round = null; // { shelf, list, index, right, missed, gained }
+
+function show(view) {
+  for (const id of ['shelf', 'quiz', 'result', 'table']) $(id).hidden = id !== view;
+  for (const a of document.querySelectorAll('nav a')) {
+    if (a.hash === `#${view}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+  scrollTo(0, 0);
+}
+
+/* ---- 本棚 ---- */
+const learned = (books) => books.filter((b) => store.records[b.id]?.level >= LEARNED).length;
+const stateName = (r) => (!r ? 'まだ' : r.level >= LEARNED ? '覚えた' : '覚えている途中');
+
+function drawShelf() {
+  const today = dayOf();
+  const due = BOOKS.filter((b) => store.records[b.id]?.due <= today).length;
+  const fresh = BOOKS.filter((b) => !store.records[b.id]).length;
+  $('status').textContent = `覚えた本 ${learned(BOOKS)} / ${BOOKS.length}冊${due ? `、今日の復習 ${due}冊` : ''}`;
+  $('start').textContent = due || fresh ? `${Math.min(due + fresh, 10)}問はじめる` : '先の分を復習する';
+  $('case').replaceChildren(...SHELVES.map((s) => {
+    const books = BOOKS.filter((b) => b.shelf === s.id);
+    const go = el('button', { type: 'button', onclick: () => startRound(s.id) }, `${s.name}`, el('span', { textContent: `${learned(books)} / ${books.length}冊` }));
+    go.setAttribute('aria-label', `${s.name}の棚から出題。${books.length}冊のうち${learned(books)}冊を覚えた`);
+    const row = el('div', { className: 'books' }, ...books.map((b, i) => {
+      const r = store.records[b.id];
+      const e = el('button', { type: 'button', className: 'book', textContent: b.short, onclick: () => openBook(b) });
+      e.dataset.level = r ? r.level : 'none';
+      e.style.setProperty('--h', `${116 + ((i * 7 + b.short.length * 5) % 4) * 6}px`);
+      e.setAttribute('aria-label', `${b.aws}(${stateName(r)})`);
+      return e;
+    }));
+    const board = el('div', { className: 'board' }, el('h3', {}, go), row);
+    board.dataset.shelf = s.id;
+    return board;
+  }));
+}
+
+function pair(b) {
+  return el('div', { className: 'pair' },
+    el('div', {}, el('small', { textContent: 'AWS' }), el('b', { textContent: b.aws })),
+    el('div', {}, el('small', { textContent: 'Azure' }), el('b', { textContent: b.azure })),
+    el('p', { textContent: b.does }), el('p', { textContent: b.diff }));
+}
+
+function openBook(b) {
+  const r = store.records[b.id];
+  const days = r ? r.due - dayOf() : 0;
+  $('d-title').textContent = !r ? 'まだ出題していない本' : `${stateName(r)}(次の復習は${days <= 0 ? '今日' : `${days}日後`})`;
+  $('d-body').replaceChildren(pair(b));
+  $('d-shelf').textContent = `「${shelfName(b.shelf)}」の棚から出題`;
+  $('d-shelf').onclick = () => { $('detail').close(); startRound(b.shelf); };
+  $('detail').showModal();
+}
+
+/* ---- クイズ ---- */
+function startRound(shelf = null) {
+  const books = shelf ? BOOKS.filter((b) => b.shelf === shelf) : BOOKS;
+  round = { shelf, list: pickRound(books, store.records, dayOf()), index: 0, right: 0, missed: [], gained: 0 };
+  round.total = round.list.length;
+  show('quiz');
+  ask();
+}
+
+function questionText(q) {
+  const cloud = q.cloud === 'aws' ? 'AWS' : 'Azure';
+  if (q.kind === 'toAzure') return `${q.book.aws} に近い、Azureのサービスは?`;
+  if (q.kind === 'toAws') return `${q.book.azure} に近い、AWSのサービスは?`;
+  return `「${q.book.does}」のは、${cloud}ではどれ?`;
+}
+
+function ask() {
+  const retry = round.index >= round.total;
+  const q = makeQuestion(round.list[round.index], BOOKS);
+  $('count').textContent = retry ? `もう一度 ${round.index - round.total + 1} / ${round.list.length - round.total}` : `${round.index + 1} / ${round.total}`;
+  $('progress').max = round.list.length;
+  $('progress').value = round.index;
+  $('q-text').textContent = questionText(q);
+  $('answer').hidden = true;
+  $('choices').replaceChildren(...q.choices.map((c) => el('button', { type: 'button', textContent: c, onclick: () => answer(q, c) })));
+  scrollTo(0, 0);
+  $('q-text').focus({ preventScroll: true });
+}
+
+function answer(q, choice) {
+  const ok = choice === q.answer;
+  const before = store.records[q.book.id];
+  const after = grade(before, ok, dayOf());
+  const retry = round.index >= round.total;
+  if (!retry) {
+    if (ok) round.right++; else { round.missed.push(q.book); round.list.push(q.book); }
+  }
+  if (after.level > (before?.level ?? 0)) round.gained++;
+  if (after !== before) store.save(q.book.id, after);
+  for (const b of $('choices').children) {
+    const right = b.textContent === q.answer;
+    const mine = b.textContent === choice;
+    b.disabled = true;
+    if (right) { b.className = 'right'; b.append(el('small', { textContent: '正解' })); }
+    else if (mine) { b.className = 'wrong'; b.append(el('small', { textContent: 'あなたの答え' })); }
+  }
+  $('verdict').textContent = ok ? '正解です' : `正解は ${q.answer}`;
+  $('pair').replaceChildren(pair(q.book));
+  $('progress').max = round.list.length;
+  $('progress').value = round.index + 1;
+  $('next').textContent = round.index + 1 < round.list.length ? '次へ' : '結果を見る';
+  $('answer').hidden = false;
+  $('next').focus({ preventScroll: true });
+  $('next').scrollIntoView({ block: 'nearest' });
+}
+
+function finish() {
+  show('result');
+  $('r-title').textContent = `${round.total}問中 ${round.right}問 正解`;
+  $('r-text').textContent = [
+    round.gained ? `${round.gained}冊の色が濃くなりました。` : '',
+    round.missed.length ? '間違えた本は、早めにもう一度出します。' : '全問正解です。次は少し間をあけて出します。',
+  ].join('');
+  $('r-list').replaceChildren(...round.missed.map(pair));
+  $('r-title').focus({ preventScroll: true });
+}
+
+/* ---- 対応表 ---- */
+const plain = (s) => s.normalize('NFKC').toLowerCase().replace(/[ぁ-ん]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+const index = new Map(BOOKS.map((b) => [b, plain([b.aws, b.azure, b.short, b.does, b.diff, shelfName(b.shelf)].join(' '))]));
+
+function drawTable() {
+  const words = plain($('find').value).split(/\s+/).filter(Boolean);
+  const hits = BOOKS.filter((b) => words.every((w) => index.get(b).includes(w)));
+  $('none').textContent = hits.length ? '' : '見つかりませんでした。別の言葉で探してみてください。';
+  $('rows').replaceChildren(...SHELVES.flatMap((s) => {
+    const books = hits.filter((b) => b.shelf === s.id);
+    if (!books.length) return [];
+    return [el('h2', { textContent: s.name }), el('ul', {}, ...books.map((b) => el('li', {}, el('details', {},
+      el('summary', {}, el('b', { textContent: b.aws }), el('b', { textContent: b.azure }), el('span', { textContent: b.does })),
+      el('p', { textContent: b.diff })))))];
+  }));
+}
+
+/* ---- つなぎ込み ---- */
+function route() {
+  round = null;
+  if (location.hash === '#table') { drawTable(); show('table'); } else { drawShelf(); show('shelf'); }
+}
+const goShelf = () => { if (location.hash === '#table') location.hash = '#shelf'; else route(); };
+
+$('start').onclick = () => startRound();
+$('quit').onclick = goShelf;
+$('home').onclick = goShelf;
+$('again').onclick = () => startRound(round.shelf);
+$('next').onclick = () => { round.index++; if (round.index < round.list.length) ask(); else finish(); };
+$('d-close').onclick = () => $('detail').close();
+$('find').oninput = drawTable;
+addEventListener('hashchange', route);
+for (const a of document.querySelectorAll('nav a')) a.addEventListener('click', () => { if (a.hash === location.hash) route(); });
+addEventListener('keydown', (e) => {
+  if ($('quiz').hidden || !$('answer').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^[1-4]$/.test(e.key)) $('choices').children[e.key - 1]?.click();
+});
+// 日付が変わってから戻ってきたとき、復習の数を数え直す
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('shelf').hidden) drawShelf(); });
+route();
+
+// Claudeのページとして開いたときだけ、本人の他の端末と記録を合わせる
+Promise.resolve(globalThis.claude?.use?.('db')).then((db) => { if (db) store.connect(db); }, () => {});
+</script>
+</body>
+</html>
