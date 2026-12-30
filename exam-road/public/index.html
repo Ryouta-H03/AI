@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>資格までの道</title>
+<meta name="claude:search" content="試験日と範囲を入れると、日ごとの勉強の予定に分ける計画アプリ。森の中の1本道を進み、終わった石に色がつく。遅れたら1回押すだけで、残りの日に組み直す。AWSとAzureの資格(CLF、SAA、AZ-900、AZ-104)の範囲つき。資格、試験、勉強計画。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="in"><h1>資格までの道</h1><button id="edit" type="button" hidden>計画を直す</button></header>
+<main class="in">
+  <form id="setup" hidden>
+    <fieldset id="exams"><legend>どの試験を目指しますか?</legend></fieldset>
+    <div class="two">
+      <div><label for="name">試験の名前</label><input id="name" maxlength="60" required></div>
+      <div><label for="exam">試験の日</label><input id="exam" type="date" required></div>
+    </div>
+    <fieldset id="rest"><legend>勉強を休む曜日</legend></fieldset>
+    <label for="topics">勉強すること</label>
+    <p class="hint">1行に1つ書きます。#で始まる行は見出しです。割合を書くと、大きい見出しほど長く時間をとります。</p>
+    <textarea id="topics" rows="12" spellcheck="false" required></textarea>
+    <p id="wrong" role="alert"></p>
+    <div class="buttons"><button class="primary" type="submit">道をつくる</button><button id="cancel" type="button">やめる</button></div>
+  </form>
+  <div id="view" hidden>
+    <section id="now" aria-live="polite"></section>
+    <section id="road" aria-label="試験までの道"></section>
+  </div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
