@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>食べきりメモ</title>
+<meta name="claude:search" content="冷蔵庫の食べ物を、期限の近い順に棚に並べるメモ。牛乳や卵などは1回押すだけで入れられる。今日まで、3日以内、まだ大丈夫の3段の棚で、先に食べるものがわかる。今ある物で作れる料理をAIが考える。食品ロス、賞味期限、消費期限の管理。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="in">
+  <h1>食べきりメモ</h1>
+  <p id="tally"></p>
+</header>
+<main class="in">
+  <section class="fridge" aria-label="冷蔵庫の中">
+    <div class="lamp"></div>
+    <div id="shelves"></div>
+  </section>
+  <section class="door" aria-labelledby="add-title">
+    <h2 id="add-title">冷蔵庫に入れる</h2>
+    <div id="chips"></div>
+    <form id="own">
+      <label for="name">ほかの食べ物</label>
+      <div class="line"><input id="name" maxlength="30" autocomplete="off" enterkeyhint="done"><button type="submit">入れる</button></div>
+    </form>
+    <p class="hint">日数は仮のものです。入れたあと、袋や箱の日付に直してください。</p>
+  </section>
+  <section class="cook" id="cook" hidden>
+    <h2>今ある物で一品</h2>
+    <button id="think" class="primary" type="button">AIに考えてもらう</button>
+    <p id="cook-note" role="status"></p>
+    <div id="dish"></div>
+  </section>
+</main>
+<footer class="in"><p>消費期限は「すぎたら食べない」日付、賞味期限は「おいしく食べられる」目安の日付です。どちらも、開ける前の日付です。開けたものは、早めに食べましょう。</p></footer>
+<div id="toast" role="status" hidden><span id="said"></span><button id="fix" type="button">日付を直す</button><button id="undo" type="button">元に戻す</button></div>
+<dialog id="card" aria-labelledby="card-name">
+  <form method="dialog">
+    <div class="top"><span id="card-icon"></span><h2 id="card-name"></h2><button class="close" value="close" aria-label="閉じる">閉じる</button></div>
+    <p id="card-left"></p>
+    <label for="until">期限の日付</label>
+    <input id="until" type="date">
+    <fieldset><legend>日付の種類</legend>
+      <label><input type="radio" name="type" value="use">消費期限</label>
+      <label><input type="radio" name="type" value="best">賞味期限</label>
+    </fieldset>
+    <div class="ends"><button id="eaten" class="primary" type="button">食べきった</button><button id="binned" type="button">捨てた</button><button id="erase" type="button">まちがえて入れた</button></div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
